@@ -160,7 +160,7 @@ def inspect_collection(directories):
     if len(files) >= MAX_FILES or sum(path.stat().st_size for path in files.values()) > MAX_BYTES:
         serious.append(issue('SOURCE_LIMIT_EXCEEDED', '', '文件数量或源码总量超过提交上限。',
             '不能进入图片加工和归档。', '减少所选课件范围，排除非交付文件，确保少于 10000 个文件、总量不超过 1 GiB。'))
-    registry = {'schema':1, 'default_style':next(iter(default_styles), DEFAULT_STYLE), 'styles':list(styles.values())}
+    registry = {'schema':1, 'default_style':next(iter(default_styles), next(iter(styles), DEFAULT_STYLE)), 'styles':list(styles.values())}
     high_risk = []
     for name in sorted(files):
         reason = high_risk_reason(name)

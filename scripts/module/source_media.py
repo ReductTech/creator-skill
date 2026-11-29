@@ -34,7 +34,7 @@ def prepare_media(files, directory, *, ffmpeg='ffmpeg', ffprobe='ffprobe', refer
     for name, source in sorted(files.items()):
         suffix = source.suffix.lower()
         # .ts under source code is TypeScript, not an MPEG transport stream.
-        is_video = suffix in video.EXTENSIONS and (suffix != '.ts' or 'assets' in PurePosixPath(name).parts)
+        is_video = suffix in video.EXTENSIONS and not name.lower().endswith('.d.mts') and (suffix != '.ts' or 'assets' in PurePosixPath(name).parts)
         kind = 'image' if suffix in IMAGE_SUFFIXES else 'video' if is_video else 'audio' if suffix in audio.EXTENSIONS else None
         if kind is None:
             continue

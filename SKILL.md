@@ -48,6 +48,14 @@ npm 包提供 `creator demo`、`creator init <新目录>` 和 `creator preview <
 
 ## 工程与依赖
 
+用户要求删除课件内的 `_scratchpad` 时，使用本 Skill 的 Python 清理工具，范围指定为用户的课件目录：
+
+```powershell
+python "<Skill根目录>/scripts/tools.py" scratchpad.clean "<课件目录>" --apply
+```
+
+该命令递归且永久删除范围内所有同名目录及内容，不自动备份；先保留需要的资料。需要预览目标时先将 `--apply` 换成 `--dry-run`。执行后核对输出中的 `removed`。
+
 用户要创建独立工程且仓库提供 `new` 脚本时，从 Skill 根目录运行 `npm run new -- "<新工程目录>"`，创建可编辑示例和工程配置，再按当前任务制作。旧版仓库使用 [module.init 和 Shared 初始化流程](references/engineering/module-assets.md)。将用户的课件创作放在目标工程，内置示例用于演示和复制。
 
 工程工具直接使用 `tools.py --project "<工程目录>" <工具>`，需要限定课程时在工具名前加 `--module <课程UUID或alias>`。工程目录仅对此次调用生效。具体命令与边界见[本地环境与窗口](references/engineering/local-environment.md)。
