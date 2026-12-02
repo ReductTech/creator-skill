@@ -1,0 +1,275 @@
+{
+  "unit": "pt",
+  "figure_bbox": [
+    24.27899932861328,
+    26.67999267578125,
+    73.47900390625,
+    33.8800048828125
+  ],
+  "component_bbox": [
+    0,
+    0,
+    49.20000457763672,
+    7.20001220703125
+  ],
+  "page_to_figure_matrix": [
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+  ],
+  "figure_to_component_matrix": [
+    1,
+    0,
+    0,
+    1,
+    -24.27899932861328,
+    -26.67999267578125
+  ],
+  "page_to_component_matrix": [
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    -24.27899932861328,
+    -26.67999267578125
+  ],
+  "pdf_user_to_component_matrix": [
+    1.0,
+    0.0,
+    0.0,
+    -1.0,
+    -24.27899932861328,
+    528.3200073242188
+  ],
+  "primitives": [
+    {
+      "primitive_id": "primitive-000110",
+      "element_type": "rect",
+      "owner_component_id": "component-797c7a24ca54ccc7",
+      "page_bbox": [
+        24.27899932861328,
+        26.67999267578125,
+        73.47900390625,
+        33.8800048828125
+      ],
+      "figure_bbox": [
+        24.27899932861328,
+        26.67999267578125,
+        73.47900390625,
+        33.8800048828125
+      ],
+      "component_bbox": [
+        0.0,
+        0.0,
+        49.20000457763672,
+        7.20001220703125
+      ],
+      "page_drawing": {
+        "items": [
+          [
+            "re",
+            [
+              24.27899932861328,
+              26.67999267578125,
+              73.47900390625,
+              33.8800048828125
+            ],
+            1
+          ]
+        ],
+        "type": "fs",
+        "even_odd": false,
+        "fill_opacity": 1.0,
+        "fill": [
+          0.8587930202484131,
+          0.9332875609397888,
+          0.9528954029083252
+        ],
+        "rect": [
+          24.27899932861328,
+          26.67999267578125,
+          73.47900390625,
+          33.8800048828125
+        ],
+        "seqno": 181,
+        "layer": "",
+        "level": 1,
+        "stroke_opacity": 1.0,
+        "color": [
+          0.49799343943595886,
+          0.49799343943595886,
+          0.49799343943595886
+        ],
+        "width": 0.75,
+        "lineCap": [
+          1,
+          1,
+          1
+        ],
+        "lineJoin": 1.0,
+        "closePath": false,
+        "dashes": "[] 0"
+      },
+      "component_svg_path": "M 0 0 L 49.2000045776 0 L 49.2000045776 7.20001220703 L 0 7.20001220703 Z",
+      "figure_geometry": {
+        "bbox": [
+          24.27899932861328,
+          26.67999267578125,
+          73.47900390625,
+          33.8800048828125
+        ],
+        "x": 24.27899932861328,
+        "y": 26.67999267578125,
+        "width": 49.20000457763672,
+        "height": 7.20001220703125,
+        "center": [
+          48.87900161743164,
+          30.279998779296875
+        ],
+        "unit": "pt",
+        "visible_bbox": [
+          24.27899932861328,
+          26.67999267578125,
+          73.47900390625,
+          33.8800048828125
+        ],
+        "paths": [
+          [
+            [
+              24.27899932861328,
+              26.67999267578125
+            ],
+            [
+              73.47900390625,
+              26.67999267578125
+            ],
+            [
+              73.47900390625,
+              33.8800048828125
+            ],
+            [
+              24.27899932861328,
+              33.8800048828125
+            ],
+            [
+              24.27899932861328,
+              26.67999267578125
+            ]
+          ]
+        ],
+        "text_origin": null,
+        "direction": null,
+        "font_size": null,
+        "svg_local_to_figure_matrix": null
+      },
+      "source": {
+        "kind": "pdf_objects",
+        "file": "D:\\creator skill\\ResNet-Figure3\\ResNet-Figure3-original.pdf",
+        "page": 1,
+        "api": "get_drawings",
+        "sequence": 181,
+        "form_instance_candidates": [
+          "form-00001"
+        ],
+        "form_instance_lineage": [
+          "form-00001"
+        ],
+        "form_association": "aligned_vector_paint_sequence",
+        "font_xrefs": [],
+        "object_xrefs": [
+          5
+        ],
+        "raw_operator_ids": [
+          "op-000928",
+          "op-000930"
+        ]
+      },
+      "restorability": "extracted"
+    },
+    {
+      "primitive_id": "primitive-000924",
+      "element_type": "span",
+      "owner_component_id": "component-797c7a24ca54ccc7",
+      "page_bbox": [
+        36.159000396728516,
+        27.687971115112305,
+        61.59181594848633,
+        32.727970123291016
+      ],
+      "figure_bbox": [
+        36.159000396728516,
+        27.687971115112305,
+        61.59181594848633,
+        32.727970123291016
+      ],
+      "component_bbox": [
+        11.880001068115234,
+        1.0079784393310547,
+        37.31281661987305,
+        6.047977447509766
+      ],
+      "page_drawing": null,
+      "component_svg_path": null,
+      "figure_geometry": {
+        "bbox": [
+          36.159000396728516,
+          27.687971115112305,
+          61.59181594848633,
+          32.727970123291016
+        ],
+        "x": 36.159000396728516,
+        "y": 27.687971115112305,
+        "width": 25.432815551757812,
+        "height": 5.039999008178711,
+        "center": [
+          48.87540817260742,
+          30.20797061920166
+        ],
+        "unit": "pt",
+        "visible_bbox": [
+          36.159000396728516,
+          27.687971115112305,
+          61.59181594848633,
+          32.727970123291016
+        ],
+        "paths": [],
+        "text_origin": [
+          36.159000396728516,
+          31.719970703125
+        ],
+        "direction": [
+          1.0,
+          0.0
+        ],
+        "font_size": 5.03879976272583,
+        "svg_local_to_figure_matrix": null
+      },
+      "source": {
+        "kind": "pdf_objects",
+        "file": "D:\\creator skill\\ResNet-Figure3\\ResNet-Figure3-original.pdf",
+        "page": 1,
+        "api": "get_text(rawdict)",
+        "block": 38,
+        "line": 0,
+        "span": 0,
+        "form_instance_candidates": [
+          "form-00001"
+        ],
+        "form_instance_lineage": [],
+        "form_association": "spatial_containment_candidate",
+        "font_xrefs": [
+          10
+        ],
+        "object_xrefs": [
+          5,
+          10
+        ],
+        "raw_operator_ids": null
+      },
+      "restorability": "partial"
+    }
+  ]
+}

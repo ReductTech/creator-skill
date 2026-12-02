@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Figure 元素坐标检查</title>
+<style>
+:root{color-scheme:light;color:#16243a;background:#edf2f7;font:15px/1.55 "Segoe UI","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}
+body{margin:0}
+main{max-width:1280px;margin:auto;padding:36px 28px 52px}
+header{border-bottom:1px solid #ccd7e3;padding-bottom:18px;margin-bottom:18px}
+h1,h2,p{margin:0}
+h1{font-size:30px;letter-spacing:-.025em}
+h2{font-size:16px}
+small{color:#4c5f78}
+nav{display:grid;grid-template-columns:2fr 1fr 2fr;gap:12px;margin-bottom:16px}
+label{display:block;font-weight:600}
+input,select{width:100%;min-width:0;background:#fff;border:1px solid #b9c8da;border-radius:7px;padding:9px;color:inherit;font:inherit}
+.layout{display:grid;grid-template-columns:300px 1fr;gap:16px}
+section,aside,details{background:#fff;border:1px solid #d3deea;border-radius:10px;padding:16px}
+canvas{display:block;width:100%;height:420px;margin-top:8px}
+.legend{display:flex;gap:16px;font-size:13px}
+.legend span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;background:#1368bd}
+.legend span+span::before{background:#a34e18}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.card-title{padding-bottom:8px;border-bottom:2px solid #1368bd}
+.cards section+section .card-title{border-color:#a34e18}
+dl{margin:10px 0 0;display:grid;grid-template-columns:minmax(100px,1fr) 2fr;gap:6px 9px}
+dt{color:#4c5f78}
+dd{margin:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+article+article{border-top:1px solid #d3deea;margin-top:12px;padding-top:12px}
+summary{cursor:pointer;font-weight:600}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}canvas{height:320px}}
+@media(max-width:570px){main{padding:20px 12px}nav,.cards{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Element Inspector</h1>
+  <small id="figure-size"></small>
+</header>
+<nav aria-label="查找元素">
+  <label>元素 ID 或文字<input id="search" type="search" placeholder="例如 pdf-000001"></label>
+  <label>匹配状态<select id="status"><option value="">全部</option><option value="matched">已匹配</option><option value="uncertain">不确定</option><option value="missing">缺失</option><option value="extra">额外</option></select></label>
+  <label>匹配组<select id="match"></select></label>
+</nav>
+<div class="layout">
+  <aside>
+    <h2>PDF Figure 局部坐标</h2>
+    <div class="legend"><span>PDF</span><span>HTML / SVG</span></div>
+    <canvas id="overlay" aria-label="匹配元素在 PDF Figure 中的包围盒"></canvas>
+  </aside>
+  <div>
+    <div class="cards">
+      <section><h2 class="card-title">PDF 原图</h2><div id="source"></div></section>
+      <section><h2 class="card-title">HTML / SVG</h2><div id="target"></div></section>
+    </div>
+    <details id="conversion"><summary>转换矩阵、比例与留白</summary><pre id="frame"></pre></details>
+  </div>
+</div>
+</main>
+<script id="figure-data" type="application/json">__FIGURE_REPORT_JSON__</script>
+<script>
+"use strict";
+const data = JSON.parse(document.getElementById("figure-data").textContent);
+const byId = id => document.getElementById(id);
+const statusLabels = {matched:"已匹配", uncertain:"不确定", missing:"缺失", extra:"额外"};
+const number = value => Number(value.toFixed(6)).toString();
+const vector = value => Array.isArray(value) ? "[" + value.map(number).join(", ") + "]" : "—";
+const sides = ["source", "target"];
+const search = byId("search");
+const status = byId("status");
+const select = byId("match");
+const frame = data.source.frame;
+const target = data.target.frame;
+byId("figure-size").textContent = "统一坐标 0, 0 → " + number(frame.width) + ", " + number(frame.height) + " pt";
+function marginValues(value) {
+  return value ? ["left", "top", "right", "bottom"].map(key => value[key]) : null;
+}
+byId("frame").textContent = [
+  "PDF 原坐标 → Figure " + vector(frame.raw_to_figure_matrix),
+  "浏览器文档坐标 → Figure " + vector(target.raw_to_figure_matrix),
+  "SVG viewBox → Figure " + vector(target.svg?.viewbox_to_figure_matrix),
+  "等比例缩放 " + number(target.uniform_scale),
+  "转换基准 " + (target.basis === "projected_svg_viewbox" ? "浏览器投影后的 SVG viewBox" : "HTML Figure 容器"),
+  "基准宽高比差 " + number(target.aspect_ratio_delta),
+  "容器宽高比差 " + number(target.container_aspect_ratio_delta),
+  "留白顺序为左、上、右、下",
+  "等比例放置留白（pt） " + vector(marginValues(target.fit_margins_pt)),
+  "SVG viewport 留白（CSS px） " + vector(marginValues(target.svg?.letterbox_css_px)),
+  "图元边缘相对 PDF 的留白差（pt） " + vector(marginValues(target.content_margin_delta_pt)),
+  "锚点校验数量 " + target.anchor_validation.pairs.length,
+].join("\n");
+
+function fields(root, ids, side) {
+  root.replaceChildren();
+  if (!ids.length) {
+    root.textContent = "无对应元素";
+    return;
+  }
+  for (const id of ids) {
+    const item = data[side].elements[id];
+    const article = document.createElement("article");
+    const title = document.createElement("h2");
+    title.textContent = id + " · " + item.type + (item.label ? " · " + item.label : "");
+    const list = document.createElement("dl");
+    const pairs = [
+      [side === "source" ? "原始 PDF 包围盒（pt）" : "原始文档包围盒（CSS px）", item.raw_bbox],
+      ["Figure 包围盒（pt）", item.bbox_pt],
+      ["Figure 中心（pt）", item.center_pt],
+    ];
+    if (item.local_bbox) {
+      pairs.push(["SVG 局部包围盒", item.local_bbox], ["SVG viewBox 包围盒", item.viewbox_bbox],
+                 ["SVG 局部 → Figure", item.local_to_figure]);
+    }
+    for (const [caption, value] of pairs) {
+      const dt = document.createElement("dt");
+      const dd = document.createElement("dd");
+      dt.textContent = caption;
+      dd.textContent = vector(value);
+      list.append(dt, dd);
+    }
+    article.append(title, list);
+    root.append(article);
+  }
+}
+function draw(row) {
+  const canvas = byId("overlay");
+  const width = canvas.clientWidth;
+  const height = canvas.clientHeight;
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = width * dpr;
+  canvas.height = height * dpr;
+  const ctx = canvas.getContext("2d");
+  ctx.scale(dpr, dpr);
+  const s = Math.min((width - 22)/frame.width, (height - 22)/frame.height);
+  const x = (width - s*frame.width)/2;
+  const y = (height - s*frame.height)/2;
+  ctx.fillStyle = "#f4f7fb";
+  ctx.fillRect(x, y, s*frame.width, s*frame.height);
+  ctx.strokeStyle = "#61748e";
+  ctx.strokeRect(x, y, s*frame.width, s*frame.height);
+  if (!row) return;
+  for (const [index, side] of sides.entries()) {
+    ctx.strokeStyle = index ? "#a34e18" : "#1368bd";
+    ctx.lineWidth = 1.8;
+    ctx.setLineDash(index ? [4, 3] : []);
+    for (const id of row[side+"_element_ids"]) {
+      const [x0, y0, x1, y1] = data[side].elements[id].bbox_pt;
+      ctx.strokeRect(x+s*x0, y+s*y0, Math.max(1,s*(x1-x0)), Math.max(1,s*(y1-y0)));
+    }
+  }
+}
+function active() {
+  return data.rows.find(row => row.match_id === select.value);
+}
+function render() {
+  const row = active();
+  for (const side of sides) fields(byId(side), row?.[side+"_element_ids"] || [], side);
+  draw(row);
+}
+function filter() {
+  const previous = select.value;
+  const query = search.value.trim().toLowerCase();
+  const items = data.rows.filter(row => (!status.value || row.status === status.value) &&
+    (!query || row.match_id.includes(query) || sides.some(side => row[side+"_element_ids"].some(id => {
+      const item = data[side].elements[id];
+      return [id, item.type, item.label].some(value => value && value.toLowerCase().includes(query));
+    }))));
+  select.replaceChildren(...items.map(row => {
+    const ids = [...row.source_element_ids, ...row.target_element_ids];
+    return new Option(row.match_id + " · " + statusLabels[row.status] + " · " + ids[0], row.match_id);
+  }));
+  if (items.some(row => row.match_id === previous)) select.value = previous;
+  if (!items.length) select.add(new Option("无匹配结果", ""));
+  render();
+}
+search.addEventListener("input", filter);
+status.addEventListener("change", filter);
+select.addEventListener("change", render);
+window.addEventListener("resize", () => draw(active()));
+filter();
+</script>
+</body>
+</html>

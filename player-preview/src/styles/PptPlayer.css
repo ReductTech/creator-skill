@@ -15,3 +15,8 @@
 
 .shuku-ppt-reader .ppt-reader-menu{position:relative}.shuku-ppt-reader .ppt-reader-menu>summary{list-style:none;padding:6px 10px;cursor:pointer}.shuku-ppt-reader .ppt-reader-menu>div{position:absolute;right:0;top:40px;z-index:20;display:flex;flex-direction:column;min-width:160px;padding:6px;background:#fff;border:1px solid #dce4f1;border-radius:9px;box-shadow:0 8px 24px #19345e16}.shuku-ppt-reader.cw-app .ppt-reader-menu>div>button{justify-content:flex-start;font-size:13px}
 .shuku-ppt-reader .ppt-player-error{margin:0;padding:8px 24px;font-size:12px;color:#b36161;background:#fff3f0}
+
+/* Component actions occupy the page heading, never the figure canvas. */
+.shuku-ppt-reader .cw-page-heading{flex-wrap:wrap;gap:8px}
+.shuku-ppt-reader .cw-page-heading>.ppt-figure-actions-host{min-width:0;max-width:100%;margin-left:auto;flex:0 1 auto}
+.shuku-ppt-reader .ppt-figure-actions-host:empty{display:none}

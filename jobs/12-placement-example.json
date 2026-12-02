@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "action": "placement-example",
+  "parameters": {
+    "library": "../../cases/qwen/component-library/library.json",
+    "output": "../../placement-example-new"
+  },
+  "result_file": "../../placement-example-new-result.json"
+}

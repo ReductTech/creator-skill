@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "action": "review",
+  "parameters": {
+    "primitives": "../../new-flow/extract/primitives.json",
+    "candidates": "../../new-flow/extract/candidates.json",
+    "decisions": "../../new-flow/decisions.json",
+    "output": "../../new-flow/review"
+  },
+  "result_file": "../../execution/05-review-new.json"
+}

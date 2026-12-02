@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PDF Component Inspector</title>
+<style>
+:root{font:14px/1.5 "Segoe UI","Microsoft YaHei",sans-serif;color:#202f40;background:#eef2f6}
+*{box-sizing:border-box}body{margin:0}header{background:#152c44;color:#fff;padding:18px 24px}
+h1{font-size:24px;margin:0}header p{margin:4px 0;color:#d5e5f1}
+main{display:grid;grid-template-columns:minmax(300px,1fr) minmax(345px,440px);gap:16px;padding:16px;align-items:start}
+section,aside{background:white;border:1px solid #cbd7e1;border-radius:9px;padding:14px}
+aside{display:grid;gap:12px}h2{font-size:16px;margin:0 0 6px}button,input,select{font:inherit}
+button,select,input:not([type=checkbox]):not([type=file]){background:#fff;border:1px solid #a9baca;border-radius:5px;padding:6px 8px;color:inherit}
+button{cursor:pointer}button.primary{background:#166b7a;color:#fff;border-color:#166b7a}button:disabled{opacity:.45;cursor:default}
+label{display:inline-flex;gap:5px;align-items:center}
+.toolbar,.line{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.toolbar{margin-bottom:10px}.viewport{background:#e7edf2;display:grid;place-items:center;max-height:76vh;overflow:auto;padding:12px}
+#surface{display:block;width:auto;height:auto;max-width:100%;max-height:70vh;background:white;box-shadow:0 1px 5px #1a304633}
+#component,#alternative,#direct,#primitive-search,#component-name{width:100%;min-width:0}
+#members{max-height:190px;overflow:auto;border:1px solid #d5dfe8;padding:4px}
+.member{display:grid;grid-template-columns:auto 1fr auto;gap:5px;margin:3px 0;align-items:center}
+.member button{text-align:left;overflow-wrap:anywhere}
+#info{min-height:1em;margin:0;color:#146572}#primitive-detail{max-height:200px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;margin:4px 0}
+small{color:#4e6479}details summary{cursor:pointer;font-weight:600}
+@media(max-width:850px){main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><h1>PDF Component Inspector</h1><p id="identity"></p></header>
+<main>
+<section>
+  <div class="toolbar">
+    <label><input id="original" type="checkbox" checked>原始 PDF</label>
+    <label><input id="overlay" type="checkbox" checked>图元轮廓</label>
+    <label><input id="boxes" type="checkbox" checked>组件边界</label>
+    <label><input id="box-labels" type="checkbox" checked>组件编号</label>
+    <label><input id="technical" type="checkbox">字符与裁剪记录</label>
+    <button id="clear-hidden">重置隐藏</button>
+  </div>
+  <div class="viewport"><svg id="surface" aria-label="原始 Figure 与图元"></svg></div>
+</section>
+<aside>
+  <div><h2>组件</h2>
+    <select id="component" aria-label="组件"></select>
+    <div class="line"><input id="component-name" aria-label="组件名称"><select id="type" aria-label="组件类型"></select></div>
+    <div class="line"><button id="confirm" class="primary">确认组件及下级</button><button id="reject">拒绝分组</button></div>
+    <div id="hierarchy" aria-label="组件父子关系"></div>
+    <small>确认按钮会同时确认下级。图上短编号仅用于本次定位，保存与导出使用完整 component_id。</small>
+  </div>
+  <div><h2>不确定候选</h2><select id="alternative" aria-label="不确定候选"></select>
+    <button id="apply">采用候选</button>
+  </div>
+  <div><h2>图元</h2>
+    <input id="primitive-search" type="search" placeholder="按图元 ID、类型或文字搜索" aria-label="查找图元">
+    <select id="direct" aria-label="定位图元"></select>
+    <div id="members" aria-label="图元清单"></div>
+    <div class="line">
+      <button id="merge">选中图元合并</button><button id="split">拆出选中图元</button><button id="clear-selection">取消勾选</button>
+    </div>
+    <details open><summary>选中图元的数据</summary><pre id="primitive-detail"></pre></details>
+  </div>
+  <div>
+    <div class="line"><button id="save" class="primary">下载审核 JSON</button><label>恢复审核<input id="load" type="file" accept=".json,application/json"></label></div>
+    <p id="info" role="status"></p>
+  </div>
+</aside>
+</main>
+<script id="source-data" type="application/json">__FIGURE_DATA__</script>
+<script>__INSPECTOR_SCRIPT__</script>
+</body>
+</html>

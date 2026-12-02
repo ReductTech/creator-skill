@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "action": "replay",
+  "parameters": {
+    "primitives": "../../verified-current/extract/primitives.json",
+    "review": "../../review/component-review.json",
+    "pdf": "../../inputs/source.pdf",
+    "output": "../../verified-current/ordered-replay"
+  },
+  "result_file": "../../execution/10-replay-current-build.json"
+}

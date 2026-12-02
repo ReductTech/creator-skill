@@ -1,0 +1,60 @@
+{
+  "component_id": "component-55ed366eec0168ff",
+  "name": "普通向下箭头",
+  "component_type": "Arrow",
+  "source": {
+    "kind": "pdf_objects",
+    "file": "D:\\creator skill\\ResNet-Figure3\\ResNet-Figure3-original.pdf",
+    "page": 1,
+    "sha256": "62c27617c7c121e8a8210931a6f8d0f622883df25738b763c8feeb7f9ac39ca7",
+    "figure_id": "9b19b2363244c9ba8a9c8fdb99942bad333ad35c5221a912a77b79aa19377005"
+  },
+  "figure_bbox": [
+    191.07899475097656,
+    111.8800048828125,
+    195.3990020751953,
+    117.6400146484375
+  ],
+  "component_hierarchy": [
+    {
+      "component_id": "component-55ed366eec0168ff",
+      "component_type": "Arrow",
+      "name": "普通向下箭头",
+      "primitive_ids": [
+        "primitive-000234",
+        "primitive-000235"
+      ],
+      "all_primitive_ids": [
+        "primitive-000234",
+        "primitive-000235"
+      ],
+      "child_ids": [],
+      "parent_id": null,
+      "component_bbox": [
+        191.07899475097656,
+        111.8800048828125,
+        195.3990020751953,
+        117.6400146484375
+      ],
+      "grouping_confidence": 0.85,
+      "grouping_evidence": [
+        "shaft_endpoint_contacts_tip",
+        "tip_points_along_shaft",
+        "stroke_fill_color_agreement",
+        "straight_shaft"
+      ],
+      "source_object_ids": [
+        5
+      ],
+      "status": "confirmed",
+      "decision_method": "agent_visual",
+      "review_evidence": [
+        "已查看原PDF和原路径：竖线身与向下尖端接触，黑色一致、方向和绘制次序相符。"
+      ]
+    }
+  ],
+  "geometry": "geometry.json",
+  "svg": "component.svg",
+  "assets": [],
+  "limitations": []
+}

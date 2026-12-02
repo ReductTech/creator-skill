@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "action": "replay",
+  "parameters": {
+    "primitives": "../../new-flow/extract/primitives.json",
+    "review": "../../new-flow/review/component-review.json",
+    "pdf": "../../inputs/source.pdf",
+    "output": "../../new-flow/ordered-replay"
+  },
+  "result_file": "../../execution/06-replay-new.json"
+}

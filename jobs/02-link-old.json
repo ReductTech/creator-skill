@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "action": "link-fonts",
+  "parameters": {
+    "primitives": "../../extract/primitives.json",
+    "pdf": "../../inputs/source.pdf",
+    "output": "../../linked-extract"
+  },
+  "result_file": "../../execution/02-link-old.json"
+}

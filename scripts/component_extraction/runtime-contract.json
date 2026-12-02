@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "engine_version": "5.3.0",
+  "python": {"implementation": "CPython", "version": "3.13.0"},
+  "core": {"PyMuPDF": "1.28.2", "pypdf": "7.1.1", "fonttools": "4.62.1", "Pillow": "12.2.0"},
+  "browser": {"playwright": "1.65.2", "numpy": "2.4.4", "scipy": "1.17.1"},
+  "verified_platform": {"system": "Windows", "machine": "AMD64"},
+  "policy": "Only these exact runtime versions are declared. Matching versions are not a claim that every platform or Agent has been independently tested."
+}

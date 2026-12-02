@@ -1,0 +1,64 @@
+{
+  "component_id": "component-797c7a24ca54ccc7",
+  "name": "首个卷积框与标签",
+  "component_type": "Block",
+  "source": {
+    "kind": "pdf_objects",
+    "file": "D:\\creator skill\\ResNet-Figure3\\ResNet-Figure3-original.pdf",
+    "page": 1,
+    "sha256": "62c27617c7c121e8a8210931a6f8d0f622883df25738b763c8feeb7f9ac39ca7",
+    "figure_id": "9b19b2363244c9ba8a9c8fdb99942bad333ad35c5221a912a77b79aa19377005"
+  },
+  "figure_bbox": [
+    24.27899932861328,
+    26.67999267578125,
+    73.47900390625,
+    33.8800048828125
+  ],
+  "component_hierarchy": [
+    {
+      "component_id": "component-797c7a24ca54ccc7",
+      "component_type": "Block",
+      "name": "首个卷积框与标签",
+      "primitive_ids": [
+        "primitive-000110",
+        "primitive-000924"
+      ],
+      "all_primitive_ids": [
+        "primitive-000110",
+        "primitive-000924"
+      ],
+      "child_ids": [],
+      "parent_id": null,
+      "component_bbox": [
+        24.27899932861328,
+        26.67999267578125,
+        73.47900390625,
+        33.8800048828125
+      ],
+      "grouping_confidence": 0.91,
+      "grouping_evidence": [
+        "closed_frame",
+        "label_inside_frame",
+        "text_painted_after_frame"
+      ],
+      "source_object_ids": [
+        5,
+        10
+      ],
+      "status": "confirmed",
+      "decision_method": "agent_visual",
+      "review_evidence": [
+        "已查看原PDF：填充/边框为同一FS矩形，完整标签在框内，未包含附近箭头。"
+      ]
+    }
+  ],
+  "geometry": "geometry.json",
+  "svg": "component.svg",
+  "assets": [
+    "assets/pdf_fonts/xref-10.cff"
+  ],
+  "limitations": [
+    "PDF text/image clipping and occlusion may be incomplete."
+  ]
+}

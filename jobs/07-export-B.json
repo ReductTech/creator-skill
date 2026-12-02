@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "action": "export",
+  "parameters": {
+    "primitives": "../../extract/primitives.json",
+    "review": "../../review/component-review.json",
+    "pdf": "../../inputs/source.pdf",
+    "component_id": [
+      "component-d29cc6949e76506e"
+    ],
+    "output": "../../component-library"
+  },
+  "result_file": "../../execution/07-export-B.json"
+}

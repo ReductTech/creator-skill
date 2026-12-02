@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "action": "verify-record",
+  "parameters": {
+    "primitives": "../../legacy-input/extract/primitives.json",
+    "pdf": "../../inputs/source.pdf",
+    "output": "../../extract"
+  },
+  "result_file": "../../execution/01-verify-old.json"
+}

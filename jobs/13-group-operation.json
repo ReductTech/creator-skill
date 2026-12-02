@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "action": "group-op",
+  "parameters": {
+    "request": "../examples/group-empty-request.json",
+    "output": "../../group-op-example-new"
+  },
+  "result_file": "../../group-op-example-receipt.json"
+}

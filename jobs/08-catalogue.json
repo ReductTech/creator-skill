@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "action": "catalogue",
+  "parameters": {
+    "primitives": "../../extract/primitives.json",
+    "review": "../../review/component-review.json",
+    "library": "../../component-library/library.json",
+    "root_component_id": "component-d29cc6949e76506e",
+    "output": "../../catalogue"
+  },
+  "result_file": "../../execution/08-catalogue.json"
+}

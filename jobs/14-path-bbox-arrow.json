@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "action": "export",
+  "parameters": {
+    "primitives": "../../results/final/fresh-extract/primitives.json",
+    "review": "../../gemini/review-v2/component-review.json",
+    "pdf": "../../gemini/inputs/SciFigBench-Figure1.pdf",
+    "component_id": [
+      "component-review-270a066bd11dc86a"
+    ],
+    "output": "../../results/NEW-JOB14-ARROW"
+  },
+  "result_file": "../../logs/NEW-JOB14-result.json"
+}

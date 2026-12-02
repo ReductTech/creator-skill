@@ -5,6 +5,7 @@ import {defineConfig, loadEnv, normalizePath} from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwind from '@tailwindcss/vite';
 import {readCourses, entryExport} from './scripts/courses.mjs';
+import {paperfigureAgentPlugin} from '../scripts/integration/shuku-agent.mjs';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 
@@ -126,7 +127,7 @@ export default defineConfig(({mode}) => {
     cacheDir: path.join(root, 'node_modules/.vite-creator-paper'),
     // Load only the selected course; optional survey demos need a newer Shuku checkout.
     optimizeDeps: {noDiscovery: true, include: ['react', 'react-dom', 'react-dom/client', 'react/jsx-runtime', 'react/jsx-dev-runtime', 'lucide-react']},
-    plugins: [plugin, react(), tailwind()],
+    plugins: [plugin, paperfigureAgentPlugin(targetRoot), react(), tailwind()],
     resolve: {
       dedupe: ['react', 'react-dom', 'lucide-react'],
       alias: [

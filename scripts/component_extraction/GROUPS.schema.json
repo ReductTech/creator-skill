@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:paperfigure:group-operation:v1",
+  "title": "PaperFigure shared group operation v1",
+  "type": "object",
+  "required": ["schema_version", "action", "parameters"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "action": {"enum": ["component_add", "select", "group", "ungroup", "group_update", "node_update", "component_update", "selection_transform", "enter_group", "exit_group", "group_reset", "group_copy", "group_paste", "group_save", "group_load", "catalogue_import", "group_validate", "delete"]},
+    "parameters": {"type": "object"},
+    "state": {"anyOf": [{"$ref": "#/$defs/scene"}, {"type": "null"}]}
+  },
+  "$defs": {
+    "matrix": {"type": "array", "minItems": 6, "maxItems": 6, "items": {"type": "number"}},
+    "bbox": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "number"}},
+    "node": {
+      "type": "object", "required": ["id", "kind", "parent_id", "matrix"],
+      "properties": {"id": {"type": "string"}, "kind": {"enum": ["component", "group"]}, "parent_id": {"type": ["string", "null"]}, "matrix": {"$ref": "#/$defs/matrix"}, "local_bbox": {"$ref": "#/$defs/bbox"}, "placement": {"type": ["object", "null"]}, "asset_ref": {"type": "string"}, "source_component_id": {"type": "string"}, "source_instance_id": {"type": "string"}, "paint_rank": {"type": "number"}},
+      "allOf": [{"if": {"properties": {"kind": {"const": "component"}}}, "then": {"required": ["local_bbox", "asset_ref", "source_component_id", "source_instance_id", "paint_rank", "original_world_matrix"]}}]
+    },
+    "assets": {"type": "object", "additionalProperties": {"type": "object", "required": ["svg", "viewBox"], "properties": {"svg": {"type": "string"}, "viewBox": {"$ref": "#/$defs/bbox"}}}},
+    "bundle": {"type": "object", "required": ["schema_version", "protocol", "unit", "root_id", "nodes", "assets", "paint_order"], "properties": {"schema_version": {"const": 1}, "protocol": {"const": "paperfigure-group-v1"}, "unit": {"const": "pt"}, "root_id": {"type": "string"}, "nodes": {"type": "array", "maxItems": 1000, "items": {"$ref": "#/$defs/node"}}, "assets": {"$ref": "#/$defs/assets"}, "paint_order": {"type": "array", "items": {"type": "string"}, "uniqueItems": true}}},
+    "clipboard": {"type": "object", "required": ["type", "version", "kind", "group_protocol", "group_id", "sourceComponentId", "bundle"], "properties": {"type": {"const": "paperfigure.component"}, "version": {"const": 2}, "kind": {"const": "group"}, "group_protocol": {"const": "paperfigure-group-v1"}, "group_id": {"type": "string"}, "sourceComponentId": {"type": "string"}, "bundle": {"$ref": "#/$defs/bundle"}}},
+    "catalogue": {"type": "object", "required": ["schema_version", "protocol", "definitions"], "properties": {"schema_version": {"const": 1}, "protocol": {"const": "paperfigure-group-v1"}, "definitions": {"type": "object", "additionalProperties": {"type": "object", "required": ["definition_id", "name", "bundle", "hierarchy", "component_count"], "properties": {"definition_id": {"type": "string"}, "name": {"type": "string"}, "bundle": {"$ref": "#/$defs/bundle"}, "hierarchy": {"type": "array"}, "component_count": {"type": "integer", "minimum": 1}}}}}},
+    "scene": {"type": "object", "required": ["schema_version", "protocol", "unit", "nodes", "assets", "selection", "editing_root", "catalogue"], "properties": {"schema_version": {"const": 1}, "protocol": {"const": "paperfigure-scene-v1"}, "unit": {"const": "pt"}, "nodes": {"type": "object", "maxProperties": 1000, "additionalProperties": {"$ref": "#/$defs/node"}}, "assets": {"$ref": "#/$defs/assets"}, "selection": {"type": "array", "items": {"type": "string"}, "uniqueItems": true}, "editing_root": {"type": ["string", "null"]}, "catalogue": {"$ref": "#/$defs/catalogue"}}}
+  },
+  "$comment": "Cycles, referential integrity, matrix invertibility, source geometry, SHA bindings and draw order are checked by the shared runtime. This schema alone is not a browser rendering verification."
+}

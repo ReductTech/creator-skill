@@ -1,0 +1,70 @@
+{
+  "component_id": "component-bcfc4e2e57908193",
+  "name": "惊讶表情图标",
+  "component_type": "Icon",
+  "source": {
+    "kind": "pdf_objects",
+    "file": "D:\\creator skill\\SciFigBench-Figure1\\SciFigBench-Figure1-original.pdf",
+    "page": 1,
+    "sha256": "017c8970ae2da11eccbbed11f3fe1e5205702a14983c52c46d1b405d770c05e6",
+    "figure_id": "6802fad2d40133fe4b210421ba2e82783830b9bb434c2bc3f1c29248aaf3e059"
+  },
+  "figure_bbox": [
+    124.35611724853516,
+    463.9497985839844,
+    175.3068389892578,
+    514.9026489257812
+  ],
+  "component_hierarchy": [
+    {
+      "component_id": "component-bcfc4e2e57908193",
+      "component_type": "Icon",
+      "name": "惊讶表情图标",
+      "primitive_ids": [
+        "primitive-000056",
+        "primitive-000057",
+        "primitive-000058",
+        "primitive-000059",
+        "primitive-000060"
+      ],
+      "all_primitive_ids": [
+        "primitive-000056",
+        "primitive-000057",
+        "primitive-000058",
+        "primitive-000059",
+        "primitive-000060"
+      ],
+      "child_ids": [],
+      "parent_id": null,
+      "component_bbox": [
+        124.35611724853516,
+        463.9497985839844,
+        175.3068389892578,
+        514.9026489257812
+      ],
+      "grouping_confidence": 0.84,
+      "grouping_evidence": [
+        "native_form_paint_sequence",
+        "overlapping_painted_layers",
+        "repeated_fill_style",
+        "complex_vector_contour"
+      ],
+      "source_object_ids": [
+        5,
+        7,
+        36
+      ],
+      "status": "confirmed",
+      "decision_method": "agent_visual",
+      "review_evidence": [
+        "本例读取并沿用历史候选成员；已对照原PDF，五个路径共同组成下方惊讶表情，未包含旁边文字。"
+      ]
+    }
+  ],
+  "geometry": "geometry.json",
+  "svg": "component.svg",
+  "assets": [],
+  "limitations": [
+    "PDF transparency groups and blending are approximated."
+  ]
+}

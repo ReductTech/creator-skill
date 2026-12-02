@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "action": "replay",
+  "parameters": {
+    "primitives": "../../linked-extract/primitives.json",
+    "review": "../../review/component-review.json",
+    "pdf": "../../inputs/source.pdf",
+    "output": "../../ordered-replay"
+  },
+  "result_file": "../../execution/03-replay-old.json"
+}

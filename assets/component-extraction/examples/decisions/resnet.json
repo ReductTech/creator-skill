@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "source_sha256": "62c27617c7c121e8a8210931a6f8d0f622883df25738b763c8feeb7f9ac39ca7",
+  "figure_id": "9b19b2363244c9ba8a9c8fdb99942bad333ad35c5221a912a77b79aa19377005",
+  "components": [
+    {
+      "key": "block",
+      "candidate_id": "component-797c7a24ca54ccc7",
+      "name": "首个卷积框与标签",
+      "status": "confirmed",
+      "decision_method": "agent_visual",
+      "evidence": [
+        "已查看原PDF：填充/边框为同一FS矩形，完整标签在框内，未包含附近箭头。"
+      ]
+    },
+    {
+      "key": "arrow",
+      "candidate_id": "component-55ed366eec0168ff",
+      "name": "普通向下箭头",
+      "status": "confirmed",
+      "decision_method": "agent_visual",
+      "evidence": [
+        "已查看原PDF和原路径：竖线身与向下尖端接触，黑色一致、方向和绘制次序相符。"
+      ]
+    }
+  ],
+  "alternatives": []
+}

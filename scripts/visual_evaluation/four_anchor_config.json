@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "rule_version": "four-object-v1",
+  "objects": {
+    "max_frame_area_fraction": 0.2,
+    "min_frame_side_fraction_diag": 0.003,
+    "containment_tolerance_fraction_diag": 0.001,
+    "coincident_box_tolerance_fraction_diag": 0.0004,
+    "column_cluster_width_fraction": 0.35,
+    "header_x_distance_in_box_widths": 0.8,
+    "header_lookback_height_fraction": 0.15
+  },
+  "pairing": {
+    "column_sequence_weight": 0.65,
+    "column_heading_weight": 0.25,
+    "column_order_weight": 0.1,
+    "min_column_score": 0.7,
+    "min_column_margin": 0.08,
+    "min_shape_ratio_similarity": 0.45,
+    "max_relative_order_difference": 0.12,
+    "min_neighbor_context_similarity": 0.5
+  },
+  "four_selection": {
+    "min_x_span_fraction": 0.4,
+    "min_y_span_fraction": 0.6,
+    "min_pair_distance": 0.25,
+    "priority": "one reliable match per corresponding content quadrant; labeled frame before content-proven image; sum of normalized distances to quadrant corner; decreasing confidence; lexicographic pair_id",
+    "ambiguous": "reject non-one-to-one and unequal repeated counts; no RGB tie-break; missing quadrant or narrow spread refuses registration"
+  },
+  "render": {
+    "pixels_per_pt": 4,
+    "viewport": [
+      1600,
+      900
+    ],
+    "device_scale_factor": 3,
+    "timeout_ms": 30000,
+    "asset_timeout_ms": 30000,
+    "max_image_pixels": 4000000,
+    "preserve_local_resource_paths": true
+  },
+  "score": {
+    "visible_union_threshold": 255,
+    "formula": "100*(1-sum(max(abs(delta_R),abs(delta_G),abs(delta_B)))/(255*visible_union_pixel_count))",
+    "heatmap_alpha": "max_rgb_delta/255",
+    "heatmap_display_threshold": 0,
+    "sum_scope": "complete joint canvas including post-registration overflow; blank/blank contributes zero"
+  }
+}

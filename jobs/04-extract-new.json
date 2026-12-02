@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "action": "extract",
+  "parameters": {
+    "pdf": "../../inputs/source.pdf",
+    "page": 4,
+    "bbox": [
+      70,
+      78,
+      543,
+      350
+    ],
+    "output": "../../new-flow/extract"
+  },
+  "result_file": "../../execution/04-extract-new.json"
+}

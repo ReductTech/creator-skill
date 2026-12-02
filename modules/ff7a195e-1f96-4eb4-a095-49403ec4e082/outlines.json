@@ -1,0 +1,24 @@
+{
+  "id": "ff7a195e-1f96-4eb4-a095-49403ec4e082",
+  "title": "PaperFigure \u00b7 PNG visual reconstruction",
+  "description": "Acceptance fixture rebuilt from reference-image.png as editable React and inline SVG.",
+  "path": "/modules/ff7a195e-1f96-4eb4-a095-49403ec4e082",
+  "moduleType": "teaching",
+  "entry": "ImageGuide.tsx",
+  "ppt": {
+    "entry": "ImagePpt.tsx",
+    "path": "/scenedeck/",
+    "player": false
+  },
+  "moduleIdentity": {
+    "version": 1,
+    "id": "ff7a195e-1f96-4eb4-a095-49403ec4e082"
+  },
+  "pages": [
+    {
+      "id": "6b77de2f-4ef1-4d84-842c-545ce312e2e1",
+      "title": "Feature pipeline",
+      "snippet": ""
+    }
+  ]
+}

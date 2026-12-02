@@ -32,7 +32,7 @@ export function PptPlayer({title,pages,activeId,notes,renderThumbnail,slide,erro
   window.addEventListener('keydown',keyboard);return()=>window.removeEventListener('keydown',keyboard);
  },[index,pages,onSelect]);
  async function present(){await viewport.current?.requestFullscreen();}
- return <div className={'cw-app cw-streamlined cw-viewing cw-reader shuku-ppt-reader'+(presenting?' cw-presenting':'')}>
+ return <div data-paperfigure-player className={'cw-app cw-streamlined cw-viewing cw-reader shuku-ppt-reader'+(presenting?' cw-presenting':'')}>
   <header className="cw-topbar"><div className="cw-header-identity"><a href="/" className="cw-brand cw-shuku-brand" aria-label="术库首页" onClick={event=>{event.preventDefault();onHome();}}><span><BookOpen/></span><div><strong>术库</strong></div></a><div className="cw-course-context"><strong className="cw-managed-title" title={title}>{title}</strong></div></div><div className="cw-actions">
    {download&&<a className="ppt-download" href={download} download>下载离线课件 ZIP</a>}
    <button className="cw-present-button" onClick={()=>void present()}><Maximize/>全屏</button>{actions}
@@ -42,7 +42,7 @@ export function PptPlayer({title,pages,activeId,notes,renderThumbnail,slide,erro
     {renderThumbnail?.(item,item.id===activeId)??<span className="cw-ppt-placeholder">{item.title||item.id}</span>}
    </button></div>{outlineVisible&&<button className="cw-ppt-title" onClick={()=>onSelect(item.id)}>{item.title||item.id}</button>}</article>)}
   </div></aside>
-  <main className="cw-main"><header className="cw-page-heading"><div><span>{String(index+1).padStart(2,'0')}</span><strong>{page?.title||page?.id||title}</strong><small>网页</small></div></header>
+  <main className="cw-main"><header className="cw-page-heading"><div><span>{String(index+1).padStart(2,'0')}</span><strong>{page?.title||page?.id||title}</strong><small>网页</small></div><div className="ppt-figure-actions-host" data-paperfigure-actions-host /></header>
    {error&&<p role="alert" className="ppt-player-error">{error}</p>}
    <div className="cw-viewport" ref={viewport}><div className="cw-slide-wrap" style={{width:1600*scale,height:900*scale}}><div className="cw-slide" style={{transform:`scale(${scale})`}}>{slide}</div></div>
     {presenting&&<div className="cw-fullscreen-controls"><button aria-label="退出全屏" onClick={()=>void document.exitFullscreen()}><X/></button><span className="cw-fullscreen-divider"/><button aria-label="上一页" disabled={index===0} onClick={()=>step(-1)}><ArrowLeft/></button><button aria-label="下一页" disabled={index>=pages.length-1} onClick={()=>step(1)}><ArrowRight/></button><span className="cw-fullscreen-count">{index+1} / {pages.length}</span></div>}

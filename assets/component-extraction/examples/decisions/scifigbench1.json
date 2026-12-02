@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "source_sha256": "017c8970ae2da11eccbbed11f3fe1e5205702a14983c52c46d1b405d770c05e6",
+  "figure_id": "6802fad2d40133fe4b210421ba2e82783830b9bb434c2bc3f1c29248aaf3e059",
+  "components": [
+    {
+      "key": "icon",
+      "candidate_id": "component-bcfc4e2e57908193",
+      "name": "惊讶表情图标",
+      "status": "confirmed",
+      "decision_method": "agent_visual",
+      "evidence": [
+        "本例读取并沿用历史候选成员；已对照原PDF，五个路径共同组成下方惊讶表情，未包含旁边文字。"
+      ]
+    }
+  ],
+  "alternatives": []
+}

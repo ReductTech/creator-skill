@@ -1,0 +1,27 @@
+{
+  "id": "2efb22e9-a49b-4047-86d4-b417f0f425d3",
+  "title": "MOSS-Image · Figure 2",
+  "description": "从原始论文提取的 Figure 2，支持组件选择、Agent 编辑及组合复用。",
+  "path": "/modules/2efb22e9-a49b-4047-86d4-b417f0f425d3",
+  "badge": "Paper Figures",
+  "moduleType": "teaching",
+  "difficulty": "advanced",
+  "audience": "general",
+  "entry": "MossFigure2Guide.tsx",
+  "ppt": {
+    "entry": "MossFigure2Ppt.tsx",
+    "path": "/scenedeck/",
+    "player": false
+  },
+  "moduleIdentity": {
+    "version": 1,
+    "id": "2efb22e9-a49b-4047-86d4-b417f0f425d3"
+  },
+  "pages": [
+    {
+      "id": "5c76e8a1-32c1-44b0-80be-31481d52313a",
+      "title": "MOSS-Image Figure 2",
+      "snippet": ""
+    }
+  ]
+}

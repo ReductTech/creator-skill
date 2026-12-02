@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "action": "export",
+  "parameters": {
+    "primitives": "extract/primitives.json",
+    "review": "review/component-review.json",
+    "component_id": [
+      "component-example"
+    ],
+    "pdf": "input.pdf",
+    "stroke_device_matrix": [
+      4,
+      0,
+      0,
+      4,
+      0,
+      0
+    ],
+    "output": "output-288dpi"
+  }
+}

@@ -1,13 +1,34 @@
 ---
 name: creator-paper
-description: 使用可编辑的 HTML、React 和 SVG 创建、复刻及修改论文方法图、流程图、对比图和案例拼图，支持从 PDF 提取素材、本地网页 PPT 预览及高清 PDF 导出。
+description: 使用可编辑的 HTML、React 和 SVG 创建、复刻及修改论文配图；矢量 PDF 使用原生图元提取、组件审核与组装，PNG/JPEG 保留视觉重建，支持网页 PPT、Guide、源码及高清 PDF 交付。
 ---
 
 # 论文图网页绘制
 
 本仓库用于论文配图及多页网页 PPT。优先保留可编辑的文字、几何形状、箭头、照片与布局；已有图只修改用户指定的内容。所有命令默认在 `creator-paper/` 根目录执行，文档和示例使用相对路径。
 
+## 输入分流与统一 HTML 交付
+
+先区分源文件，再选择已有流程：
+
+| 输入 | 工作流 | 可编辑交付 |
+|---|---|---|
+| 矢量 PDF | 原生图元提取 → 编号定位 → Agent 明确成员及父子层级 → 审核 → SVG 导出 → assemble-scene 严格组装 → Groups 编辑；catalogue 仅共享资源 | 原始 SVG、审核与组件库，以及可保存、重新打开的 HTML 源码 |
+| PNG / JPEG 或仅含位图的 PDF | 保留下面原始视觉识别、布局分析及 React / TSX / HTML / CSS / 内联 SVG 重建流程；真实照片可保留为图片 | 可编辑的页面源码及 HTML；不得称为原生矢量提取 |
+
+PDF 路线先运行 `python scripts/paperfigure_components.py doctor`，再读[正式转换约束](references/integration/verified-pdf-pipeline.md)、[PDF 工作流](references/component-extraction/workflow.md)。本集成使用仓库内 `scripts/component_extraction/` 这一份维护源码（5.3.0）；D16 源码锁及原始 ZIP 作为历史基线保留，不编辑引擎缓存。已有 JSON 作业及 `--engine-root` 接口继续保留。自动候选不等于确认，不确定成员保留候选状态。
+
+PDF 到术库的 scene 必须由 `assemble-scene` 消费已验证的 Placement、paint_layers、源绘制身份、覆盖和层级生成。不能按文字／位置去重实际绘制实例、排除字体失败图元后补一份文字、自行编造 paint_rank 或单位矩阵、统一文字置顶，或沿用修改 SVG 后已失效的 Placement。无法可靠转换时报告具体阶段及未转换实例，保留历史和原始矢量，不静默删减。安装及 React 导入会检查正式组装凭据。
+
+按当前操作读取：[组件及父子关系](references/component-extraction/catalogue-v5.md)、[Placement](references/component-extraction/placement.md)、[Groups](references/component-extraction/GROUPS.md)、[跨页复制粘贴](references/component-extraction/clipboard.md)。Groups 使用同一 JavaScript 核心；Python 只是桥接。保留原始 SVG 字节、内容哈希、资源、绘制顺序及 Placement，不能用完整父组件再重复绘制子组件。
+
+D01–D16 已冻结修复及支持边界见[集成说明](references/integration/local-integration.md)。保留所有明确拒绝和不支持状态；不能将 Pattern、Knockout、任意倍率采样等未支持组合宣称为无损恢复。
+
+两条路线最终均保留 HTML 源码、React / TSX、CSS、素材、Guide、PPT 及 `course.pack` 源码 ZIP 能力。PDF 组件在术库预览时，使用[原生 React 融合](references/integration/shuku-react.md)：直接读取 scene 和原 SVG，复用 Groups 核心，不将完整 HTML 编辑网页嵌入 iframe，也不针对论文重绘或写专用缩放补丁。独立编辑画布 HTML 的保存与重开见[HTML 交付](references/integration/html-delivery.md)。原有评估命令保持可选；本集成不引入独立评估器、不新增强制评估依赖、不开发自动修正闭环、不使用未晋升检查点。
+
 ## 本地网页预览
+
+默认保持原版术库的简洁展示。用户直接点击组件并在当前 Agent 会话提出要求；Agent 按[选择与编辑](references/integration/agent-editing.md)读取当前选择，调用现有提取工具和实时场景操作，并检查页面更新。图元树、JSON 与底层管理只作为 Agent 工具保留，默认不向用户展开。不另建聊天系统。
 
 ### 环境准备
 
@@ -57,7 +78,7 @@ http://127.0.0.1:5176/?course=<图组UUID>&view=guide
 
 - 根据论文 Method、技术上下文和用户要求，确认要表达的贡献、数据流、输入输出及子图关系。
 - 从 PDF 复刻时先定位指定 Figure，提取嵌入的原始图片和文字，并实际查看原图；不要把整页正文、页眉和页码一并贴入。
-- 优先提取独立照片素材。文字、模块框、箭头、图例和栅格由 HTML/SVG 重画，避免使用整图截图冒充可编辑复刻。
+- 图片视觉重建路线优先提取独立照片素材；文字、模块框、箭头、图例和栅格由 HTML/SVG 重建。矢量 PDF 路线优先保留原生图元，按上面的提取与审核流程处理。避免使用整图截图冒充可编辑复刻。
 - 记录素材来源与裁剪坐标，不重新生成、锐化或改写实验结果。需要生成式处理时必须获得用户明确要求，并保留原素材与处理说明。
 
 ### 2. 确定排版并直接实现
