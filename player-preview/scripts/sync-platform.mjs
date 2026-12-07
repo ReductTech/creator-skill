@@ -20,7 +20,7 @@ export async function syncPlatform(shuku){
  await save('compiler/esbuild.wasm',await fs.readFile(path.join(shuku,'frontend/node_modules/esbuild-wasm/esbuild.wasm')));
  const frame=await build({...common,entryPoints:[path.join(shuku,'frontend/src/features/authoring/workbench/preview/LocalCoursePreview.tsx')],format:'esm',external:['react']});
  await save('compiler/frame.mjs',frame.outputFiles[0].contents);
- await save('compiler/frame.d.mts','import type {ForwardRefExoticComponent,RefAttributes} from "react";export const LocalCoursePreview:ForwardRefExoticComponent<{build:any;page:string;nonce:string;onState?:(status:string,report?:unknown)=>void}&RefAttributes<HTMLIFrameElement>>;');
+ await save('compiler/frame.d.mts','import type {ForwardRefExoticComponent,RefAttributes} from "react";export const LocalCoursePreview:ForwardRefExoticComponent<{build:any;page:string;nonce:string;persistentPlayback?:boolean;onState?:(status:string,report?:unknown)=>void}&RefAttributes<HTMLIFrameElement>>;');
  const fonts=await import(pathToFileURL(path.join(shuku,'frontend/scripts/authoring/authoring-fonts.mjs')));
  await fonts.authoringFonts().generateBundle.call({emitFile:({fileName,source})=>pending.push(save(fileName,source))});await Promise.all(pending);
  const inputs={};for(const file of new Set([...Object.keys(worker.metafile.inputs),...Object.keys(frame.metafile.inputs)])){try{const absolute=path.resolve(file);if(absolute.startsWith(shuku+path.sep))inputs[path.relative(shuku,absolute).replaceAll('\\','/')]=crypto.createHash('sha256').update(await fs.readFile(absolute)).digest('hex');}catch{}}

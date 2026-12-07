@@ -1,1 +1,1 @@
-import type {ForwardRefExoticComponent,RefAttributes} from "react";export const LocalCoursePreview:ForwardRefExoticComponent<{build:any;page:string;nonce:string;onState?:(status:string,report?:unknown)=>void}&RefAttributes<HTMLIFrameElement>>;
+import type {ForwardRefExoticComponent,RefAttributes} from "react";export const LocalCoursePreview:ForwardRefExoticComponent<{build:any;page:string;nonce:string;persistentPlayback?:boolean;onState?:(status:string,report?:unknown)=>void}&RefAttributes<HTMLIFrameElement>>;

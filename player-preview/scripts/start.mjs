@@ -34,7 +34,7 @@ const server=http.createServer((req,res)=>{void (async()=>{
   return json(res,await snapshot(course,name==='/__creator/snapshot'));
  }
  if(name==='/__creator/toolchain')return json(res,{engine:provenance.engine,format:provenance.format,profile:provenance.profile,identity:crypto.createHash('sha256').update(JSON.stringify(provenance)).digest('hex')});
- if(name==='/'){res.writeHead(200,{'Content-Type':'text/html;charset=utf-8','Cache-Control':'no-store'});res.end('<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>术库 · 同款编译预览</title><link rel="stylesheet" href="/shell/main.css"><div id="root"></div><script type="module" src="/shell/main.js"></script></html>');return;}
+ if(name==='/'){res.writeHead(200,{'Content-Type':'text/html;charset=utf-8','Cache-Control':'no-store'});res.end('<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>术库 · 课件预览</title><link rel="stylesheet" href="/shell/main.css"><div id="root"></div><script type="module" src="/shell/main.js"></script></html>');return;}
  if(assets.has(name)){res.setHeader('Content-Type',mime[path.extname(name)]||'application/octet-stream');res.end(assets.get(name));return;}
  const fileName=name.slice(1);if(provenance.files[fileName]){res.setHeader('Content-Type',mime[path.extname(name)]||'application/octet-stream');res.end(await fs.readFile(path.join(platform,fileName)));return;}
  res.writeHead(404);res.end('Not Found');

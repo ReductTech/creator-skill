@@ -132,9 +132,12 @@ var authoringFontFamilies = (list) => [...new Set(list.map((face) => face.family
 
 // ../Shuku/frontend/src/features/authoring/workbench/preview/LocalCoursePreview.tsx
 import { jsx } from "react/jsx-runtime";
-async function previewFonts(build, page) {
+async function previewFonts(build, page, persistentPlayback) {
   try {
-    return await authoringFontData(await authoringPageFonts(build.files, page));
+    if (!persistentPlayback) return await authoringFontData(await authoringPageFonts(build.files, page));
+    const list = await authoringFontList(), decoder2 = new TextDecoder();
+    const source = Object.entries(build.files).filter(([path]) => /\.(?:[cm]?[jt]sx?|json|css)$/.test(path)).map(([, bytes2]) => decoder2.decode(bytes2)).join("\n");
+    return await authoringFontData(authoringFontsFor(list, authoringFontUsage([build.css, source], authoringFontFamilies(list)), source));
   } catch {
     return null;
   }
@@ -176,7 +179,7 @@ function assetUrl(path, bytes2) {
   return url;
 }
 var mime = (path) => ({ svg: "image/svg+xml", webp: "image/webp", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", mp4: "video/mp4", mp3: "audio/mpeg", woff2: "font/woff2" })[path.split(".").pop()] || "application/octet-stream";
-var LocalCoursePreview = forwardRef(function LocalCoursePreview2({ build, page, nonce, onLoad, onState, viewportInteractive = false, capturePixels = false, inspect }, ref) {
+var LocalCoursePreview = forwardRef(function LocalCoursePreview2({ build, page, nonce, onLoad, onState, viewportInteractive = false, capturePixels = false, persistentPlayback = false, inspect }, ref) {
   const inner = useRef(null), callback = useRef(onState);
   callback.current = onState;
   const token = useMemo(() => crypto.randomUUID(), [build, page, nonce]);
@@ -197,17 +200,49 @@ var LocalCoursePreview = forwardRef(function LocalCoursePreview2({ build, page, 
   }, [token, nonce]);
   const loaded = useCallback(() => {
     const frame = inner.current?.contentWindow;
-    if (frame) void previewFonts(build, page).then((faces) => {
+    if (frame) void previewFonts(build, page, persistentPlayback).then((faces) => {
       if (inner.current?.contentWindow === frame) frame.postMessage({ channel: "shuku-local-fonts", token, faces }, "*");
     });
     onLoad?.();
-  }, [build, page, token, onLoad]);
+  }, [build, page, token, onLoad, persistentPlayback]);
   const html = useMemo(() => {
     const uuid = build.root.split("/").pop(), shared = sharedParts(build);
     const captureSetup = capturePixels ? "(()=>{globalThis.__SHUKU_CAPTURE_PIXELS__=true;const original=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,options){return original.call(this,type,/^(webgl2?|experimental-webgl)$/.test(type)?{...options,preserveDrawingBuffer:true}:options)}})();" : "";
     const boot = `globalThis.__SHUKU_VISUAL_BOOT__={nonce:${data(nonce)}};globalThis.__SHUKU_LOCAL_SEARCH__=${data("?" + new URLSearchParams({ page, mode: build.mode, scenedeckCapture: "1", shukuViewer: "1" }))};globalThis.__SHUKU_COURSE_ID__=${data(uuid)};globalThis.__SHUKU_ASSET_URLS__=${shared.assets};globalThis.__SHUKU_OFFLINE_ASSET__=key=>{if(!globalThis.__SHUKU_ASSET_URLS__[key])throw Error('\u672C\u5730\u7D20\u6750\u7F3A\u5931');return globalThis.__SHUKU_ASSET_URLS__[key]};`;
-    const settle = inspect ? `fonts.then(()=>(${script(inspect.source)})(document,${data(inspect.argument)})).then(report=>{if(!failed)send('ready',report)},()=>{if(!failed)send('ready',null)})` : `fonts.then(()=>{if(!failed)send('ready')})`;
-    const observe = `(()=>{let failed=false,ready=false;const send=(status,report)=>parent.postMessage({channel:'shuku-local-preview',token:${data(token)},nonce:${data(nonce)},status,report},'*');const error=()=>{failed=true;send('error')};addEventListener('error',error);addEventListener('unhandledrejection',error);let received=false;const fonts=new Promise(resolve=>{addEventListener('message',event=>{const m=event.data;if(event.source!==parent||m?.channel!=='shuku-local-fonts'||m.token!==${data(token)})return;if(!Array.isArray(m.faces)){error();return;}if(received)return;received=true;Promise.all(m.faces.map(f=>{const face=new FontFace(f.family,f.bytes,{weight:String(f.weight),style:'normal',unicodeRange:f.unicodeRange});return face.load().then(()=>{document.fonts.add(face)})})).then(()=>resolve(),error)})});const check=()=>{if(document.querySelector('[data-course-error]')){error();return;}if(${data(build.mode)}==='ppt'&&document.querySelector('[data-scene-id]')?.getAttribute('data-scene-id')!==${data(page)})return;if(!failed&&!ready&&document.querySelector('#root')?.children.length&&!document.querySelector('[data-capture-ready="false"]')){ready=true;let settled=false;const go=()=>{if(settled)return;settled=true;if(!failed)${settle}};requestAnimationFrame(go);setTimeout(go,100)}};new MutationObserver(check).observe(document.getElementById('root'),{subtree:true,childList:true,attributes:true});setTimeout(check,0)})();`;
+    const settle = inspect ? `fonts.then(()=>(${script(inspect.source)})(document,${data(inspect.argument)})).then(report=>{if(!failed)send('ready',report)},()=>{if(!failed)send('ready',null)})` : `fonts.then(()=>{if(!failed)send('ready',${persistentPlayback ? "{page:scene}" : "undefined"})})`;
+    const observe = `(()=>{
+   let failed=false,readyPage=null,requestedPage=null;
+   const send=(status,report)=>parent.postMessage({channel:'shuku-local-preview',token:${data(token)},nonce:${data(nonce)},status,report},'*');
+   const error=()=>{if(!failed){failed=true;send('error')}};
+   addEventListener('error',error);addEventListener('unhandledrejection',error);
+   let received=false;
+   const fonts=new Promise(resolve=>{addEventListener('message',event=>{
+    const m=event.data;
+    if(event.source!==parent||m?.channel!=='shuku-local-fonts'||m.token!==${data(token)})return;
+    if(!Array.isArray(m.faces)){error();return;}
+    if(received)return;received=true;
+    Promise.all(m.faces.map(f=>new FontFace(f.family,f.bytes,{weight:String(f.weight),style:'normal',unicodeRange:f.unicodeRange}).load().then(face=>document.fonts.add(face)))).then(resolve,error);
+   })});
+   const root=document.getElementById('root');
+   const sceneId=()=>root.querySelector('[data-scene-id]')?.getAttribute('data-scene-id');
+   const check=()=>{
+    if(root.querySelector('[data-course-error]')){error();return;}
+    const scene=sceneId();
+    const expected=${persistentPlayback ? "requestedPage" : data(page)};
+    if(${data(build.mode)}==='ppt'&&(!scene||(expected&&scene!==expected)))return;
+    const readyKey=${persistentPlayback ? "scene" : "'initial'"};
+    if(failed||readyPage===readyKey||!root.children.length||root.querySelector('[data-capture-ready="false"]'))return;
+    readyPage=readyKey;let settled=false;
+    const go=()=>{if(settled)return;settled=true;if(failed||readyPage!==readyKey${persistentPlayback ? "||sceneId()!==scene" : ""})return;requestedPage=null;${settle}};
+    requestAnimationFrame(go);setTimeout(go,100);
+   };
+   ${persistentPlayback ? `addEventListener('message',event=>{
+    const m=event.data;
+    if(event.source!==parent||m?.channel!=='shuku-player-v1'||m.action!=='navigate')return;
+    requestedPage=m.page;readyPage=null;setTimeout(check,0);
+   });` : ""}
+   new MutationObserver(check).observe(root,{subtree:true,childList:true,attributes:true});setTimeout(check,0);
+  })();`;
     const viewport = viewportInteractive ? `(()=>{
    const send=m=>parent.postMessage({channel:'shuku-canvas-viewport',...m},'*');
    const canScroll=(target,x,y)=>{
@@ -229,7 +264,7 @@ var LocalCoursePreview = forwardRef(function LocalCoursePreview2({ build, page, 
   })();` : "";
     const stageCss = "html,body,#root{margin:0;width:100%;height:100%}";
     return `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline' data:;img-src data: blob: https:;font-src data:;media-src data: blob:;connect-src data:"><script>${shared.tailwind}<\/script><style type="text/tailwindcss">@import "tailwindcss";${stageCss}${shared.css}</style></head><body><div id="root"></div><script>${script(boot + captureSetup + observe + viewport)}<\/script><script>${shared.runtime}<\/script><script>${shared.bridge}<\/script><script>${shared.code}<\/script></body></html>`;
-  }, [build, page, nonce, token, viewportInteractive, capturePixels, inspect]);
+  }, [build, page, nonce, token, viewportInteractive, capturePixels, inspect, persistentPlayback]);
   return /* @__PURE__ */ jsx("iframe", { ref: attach, title: "\u672C\u5730\u6F14\u793A\u9884\u89C8", width: capturePixels ? 1600 : void 0, height: capturePixels ? 900 : void 0, sandbox: "allow-scripts", srcDoc: html, onLoad: loaded }, token);
 });
 export {
