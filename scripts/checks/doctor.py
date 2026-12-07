@@ -81,8 +81,8 @@ def diagnose(group: str, tool: str | None = None) -> list[dict]:
         checks.extend([
             {"name": "Node.js >= 24", "available": supported, "detail": version},
             {"name": "npm", "available": bool(shutil.which("npm"))},
-            {"name": "Shuku preview dependencies",
-             "available": (SCRIPTS.parent / "player-preview/node_modules/vite/package.json").is_file(),
+            {"name": "Player Preview dependencies",
+             "available": (SCRIPTS.parent / "player-preview/node_modules/esbuild-wasm/package.json").is_file() and (SCRIPTS.parent / "player-preview/platform/provenance.json").is_file(),
              "optional": True, "detail": "npm run setup"},
         ])
     packages = {name for key in groups for name in GROUPS[key]}

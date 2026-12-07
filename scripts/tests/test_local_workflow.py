@@ -160,18 +160,18 @@ def test_recorded_browser_errors_block_instead_of_becoming_environment_warnings(
     from module import local_validation
     root=course(tmp_path/'source');prefix='modules/'+root.name
     files={prefix+'/'+p.name:p for p in root.iterdir() if p.is_file()}
-    cap=capability(build=True,browser=True);cap['shukuRoot']=str(tmp_path/'shuku')
+    cap=capability(preview=True,browser=True);cap['shukuRoot']=str(tmp_path/'shuku');cap['node']='node'
     def run(command,**kwargs):
-        if any('check_guide.py' in str(arg) for arg in command):
+        if any('check_standalone_preview.py' in str(arg) for arg in command):
             return {'exitCode':2,'result':{'errors':[{'error':'Actual page failed to render'}]},'log':None}
         return {'exitCode':0,'result':{},'log':None}
     monkeypatch.setattr(local_validation,'run_command',run)
     staging=tmp_path/'stage';staging.mkdir()
     _,report=local_validation.local_checks(files,staging,cap,tmp_path/'evidence')
-    assert any(i['blocking'] and i['path'].endswith('guide-browser') for i in report['issues'])
+    assert any(i['blocking'] and i['path'].endswith('standalone-preview') for i in report['issues'])
 
 
-def test_standalone_preview_checks_staged_source_without_claiming_a_platform_build(tmp_path, monkeypatch):
+def test_website_preview_checks_staged_source_and_records_compilation_coverage(tmp_path, monkeypatch):
     from module import local_validation
 
     course_module = course(tmp_path / 'source')
@@ -191,7 +191,7 @@ def test_standalone_preview_checks_staged_source_without_claiming_a_platform_bui
 
     monkeypatch.setattr(local_validation, 'run_command', run)
     _, report = local_validation.local_checks(files, staging, capability_with_preview, tmp_path / 'evidence')
-    assert report['coverage'] == {'localBuild': False, 'rendering': False, 'standaloneRendering': True, 'sourceEditing': False}
+    assert report['coverage'] == {'localBuild': True, 'rendering': True, 'standaloneRendering': True, 'sourceEditing': False}
 
 
 @pytest.mark.skipif(not __import__('shutil').which('node'),reason='Node required')

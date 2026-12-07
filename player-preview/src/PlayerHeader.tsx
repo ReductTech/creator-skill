@@ -2,8 +2,7 @@ import type {ReactNode} from 'react';
 import {Maximize} from 'lucide-react';
 import {PlayerMenu} from './PlayerMenu';
 import './styles/header.css';
-
-const brandUrl = new URL('./assets/shuku-cn-black.svg', import.meta.url).href;
+import brandUrl from './assets/shuku-cn-black.svg';
 
 export interface PlayerHeaderProps {
  title:string;

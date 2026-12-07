@@ -1,0 +1,43 @@
+/* Independent defaults also accept the host's public Shuku theme tokens. */
+.shuku-ppt-reader {
+  font-family: var(--shuku-font-family, Inter, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif);
+}
+.shuku-ppt-reader.shuku-ppt-reader [data-ui-action] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: var(--shuku-control-sm, 32px);
+  min-height: var(--shuku-control-sm, 32px);
+  gap: 6px;
+  padding: 0 12px;
+  border-radius: var(--shuku-radius-control, 8px);
+  font-family: inherit;
+  font-size: var(--shuku-font-compact, .8125rem);
+  font-weight: 500;
+  line-height: 1.4;
+}
+.shuku-ppt-reader.shuku-ppt-reader [data-ui-action] > svg { width: 16px; height: 16px; flex-shrink: 0; stroke-width: 1.75; }
+.shuku-ppt-reader.shuku-ppt-reader [data-ui-action]:disabled { opacity: .5; cursor: not-allowed; }
+@media (max-width: 650px) {
+  .shuku-ppt-reader { --shuku-font-compact:var(--shuku-font-action,.875rem); }
+  .shuku-ppt-reader.shuku-ppt-reader [data-ui-action] {
+    min-width: var(--shuku-control-lg, 44px);
+    min-height: var(--shuku-control-lg, 44px);
+    font-size: var(--shuku-font-action, .875rem);
+  }
+}
+
+.shuku-ppt-reader .cw-topbar .cw-actions > button[data-ui-action],
+.shuku-ppt-reader .cw-topbar .cw-player-menu > summary[data-ui-action] {
+  height: var(--shuku-control-md, 36px);
+  padding: 0 14px;
+  border-radius: var(--shuku-radius-control, 8px);
+  font-size: var(--shuku-font-action, .875rem);
+}
+@media (max-width: 650px) {
+  .shuku-ppt-reader .cw-topbar .cw-actions > button[data-ui-action],
+  .shuku-ppt-reader .cw-topbar .cw-player-menu > summary[data-ui-action] {
+    height: var(--shuku-control-lg, 44px);
+  }
+}

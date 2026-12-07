@@ -1,0 +1,48 @@
+/* Keep the player and embedded slides stable when mobile browsers auto-darken pages. */
+.shuku-ppt-reader,.shuku-ppt-reader iframe{color-scheme:light;color-scheme:only light}
+/* Application adapters; visual rules above are copied from CourseWorkspace. */
+.shuku-ppt-reader .cw-viewport{position:relative;overflow:hidden;min-height:0;min-width:0;display:flex;align-items:center;justify-content:center}
+.shuku-ppt-reader .cw-slide-wrap{position:relative;flex:none}
+.shuku-ppt-reader .cw-slide{width:1600px;height:900px;transform-origin:top left;overflow:hidden;background:#fff;border-radius:10px}
+.shuku-ppt-reader .cw-slide>iframe{display:block;width:1600px;height:900px;min-height:900px;max-width:none;border:0;background:#fff}
+.shuku-ppt-reader .cw-course-context{max-width:420px}
+.shuku-ppt-reader .ppt-download{padding:8px 12px;color:inherit;font-size:var(--shuku-font-body,0.875rem);white-space:nowrap;text-decoration:none;border-radius:8px}
+.shuku-ppt-reader .ppt-download:hover{background:var(--shuku-surface-soft,#edf2f8)}
+.shuku-ppt-reader .ppt-slide-thumbnail{display:block;position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:white}
+.shuku-ppt-reader .ppt-slide-thumbnail>img{display:block;width:100%;height:100%;object-fit:contain}
+.shuku-ppt-reader .ppt-thumbnail-status{display:flex;align-items:center;justify-content:center;min-height:100%;padding:12px;color:#94a3b8;font-size:var(--shuku-font-caption,0.75rem);text-align:center}
+.shuku-ppt-reader .cw-viewport:fullscreen{width:100%;height:100%;background:#fff;padding:0}
+.shuku-ppt-reader .cw-viewport:-webkit-full-screen{width:100%;height:100%;background:#fff;padding:0}
+.shuku-ppt-reader .cw-viewport:fullscreen .cw-slide{border-radius:0}
+.shuku-ppt-reader .cw-viewport:-webkit-full-screen .cw-slide{border-radius:0}
+.shuku-ppt-reader .ppt-reader-subtitle{position:absolute;bottom:65px;left:12%;right:12%;padding:12px 18px;text-align:center;background:#172744db;color:white;border-radius:8px;pointer-events:none}
+.shuku-ppt-reader.cw-app .cw-view-footer.cw-notes-footer{padding-bottom:max(12px,env(safe-area-inset-bottom))}
+@media(max-width:760px){
+ .shuku-ppt-reader.cw-app.cw-viewing{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
+ .shuku-ppt-reader.cw-app.cw-viewing>.shuku-player-header-host{grid-column:1;grid-row:1}
+ .shuku-ppt-reader.cw-app.cw-viewing>.cw-main{grid-column:1;grid-row:2;min-height:0}
+ .shuku-ppt-reader.cw-app.cw-viewing>.player-page-sidebar{grid-column:1;grid-row:3;border-right:0;border-top:1px solid var(--shuku-line,#dfe6ef)}
+ .shuku-ppt-reader.cw-app.cw-viewing>.player-page-sidebar .cw-pages-heading{height:32px;padding:0 12px;border-bottom:0}
+ .shuku-ppt-reader.cw-app.cw-viewing>.player-page-sidebar .cw-pages-heading strong{display:none}
+ .shuku-ppt-reader.cw-app.cw-viewing>.player-page-sidebar .cw-unified-pages{display:flex;flex:none;flex-direction:row;align-items:stretch;gap:8px;overflow-x:auto;overflow-y:hidden;padding:8px max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+ .shuku-ppt-reader.cw-app.cw-viewing>.player-page-sidebar .cw-ppt-page{flex:0 0 132px;width:132px;margin:0;padding:0}
+ .shuku-ppt-reader.cw-app.cw-viewing:not(.cw-presenting) .cw-view-footer.cw-notes-footer{padding-bottom:12px}
+ .shuku-ppt-reader .cw-course-context{max-width:none}.shuku-ppt-reader .ppt-download{display:none}.shuku-ppt-reader .cw-topbar{gap:10px;padding:0 12px}.shuku-ppt-reader .cw-header-identity{gap:10px}.shuku-ppt-reader .cw-header-identity .cw-brand{padding-right:10px}
+}
+
+.shuku-ppt-reader .ppt-reader-menu{position:relative}.shuku-ppt-reader .ppt-reader-menu>summary{list-style:none;padding:0 12px;cursor:pointer}.shuku-ppt-reader .ppt-reader-menu>div{position:absolute;right:0;top:40px;z-index:20;display:flex;flex-direction:column;min-width:160px;padding:6px;background:#fff;border:1px solid var(--shuku-line,#dfe6ef);border-radius:9px;box-shadow:0 8px 24px #19345e16}.shuku-ppt-reader.cw-app .ppt-reader-menu>div>button{justify-content:flex-start;font-size:var(--shuku-font-compact,0.8125rem)}
+.shuku-ppt-reader .ppt-player-error{margin:0;padding:8px 24px;font-size:var(--shuku-font-caption,0.75rem);color:#b36161;background:#fff3f0}
+/* Standalone defaults mirror the website, without importing platform code. */
+.shuku-ppt-reader.cw-app{background:var(--shuku-bg,#f4f6f9);color:var(--shuku-ink,#252e3c)}
+.shuku-ppt-reader .cw-topbar{background:var(--shuku-bg,#f4f6f9);border-color:var(--shuku-line,#dfe6ef);box-shadow:none}
+.shuku-ppt-reader .cw-sidebar,.shuku-ppt-reader:where(.cw-app) .cw-context,.shuku-ppt-reader .cw-canvas-footer{background:var(--shuku-surface,#fff);border-color:var(--shuku-line,#dfe6ef)}
+.shuku-ppt-reader .cw-viewport{background:var(--shuku-bg,#f4f6f9)}
+.shuku-ppt-reader .cw-brand>span{background:var(--shuku-action,#293240);box-shadow:none}
+.shuku-ppt-reader.cw-app .cw-primary{background:var(--shuku-action,#293240);color:white;box-shadow:none;border-color:var(--shuku-action,#293240);border-radius:var(--shuku-radius-control,8px)}
+.shuku-ppt-reader.cw-app .cw-primary:hover:not(:disabled){background:var(--shuku-action-hover,#40506a)}
+.shuku-ppt-reader .cw-page-row.active,.shuku-ppt-reader .cw-page[aria-current=true]{background:var(--shuku-surface-soft,#edf2f8);border-color:var(--shuku-line,#dfe6ef)}
+.shuku-ppt-reader .cw-smart-narration .cw-smart-buttons{background:#f5f7fa;border-color:#dfe6ef;box-shadow:none}
+.shuku-ppt-reader.cw-app .cw-topbar{background:var(--shuku-bg,#f4f6f9);border-color:var(--shuku-line,#dfe6ef);box-shadow:none}
+.shuku-ppt-reader.cw-app .cw-topbar .cw-actions>.cw-edit-toggle{background:var(--shuku-surface,#fff);color:var(--shuku-text,#46556b);border-color:var(--shuku-line,#dfe6ef);box-shadow:none}
+.shuku-ppt-reader.cw-app .cw-topbar .cw-actions>.cw-edit-toggle:hover:not(:disabled){background:var(--shuku-surface-soft,#edf2f8);border-color:var(--shuku-focus,#8aa7d0);box-shadow:none}
+.shuku-ppt-reader.cw-app .cw-topbar .cw-actions>.cw-edit-toggle[aria-pressed=true]{background:var(--shuku-surface-hover,#e5edf7);color:var(--shuku-accent-hover,#365c90);border-color:var(--shuku-focus,#8aa7d0)}

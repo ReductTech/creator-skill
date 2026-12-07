@@ -40,12 +40,8 @@ async function openCourse(id: string) {
   const url = new URL(location.href);
   url.searchParams.set('mode', mode);
   history.replaceState(null, '', url);
-  Reflect.set(globalThis, '__SHUKU_COURSE_ID__', course.assetId);
-  Reflect.set(globalThis, '__SHUKU_ASSET_BASE__', location.origin);
-  const {mountCourse} = await import('@preview/course-entry');
-  mountCourse(node => <LocalPreviewContext.Provider value={{
-    publish: <PublishButton course={course.id} origin={shukuPublishOrigin} />,
-  }}>{node}</LocalPreviewContext.Provider>);
+  const {CompiledCoursePreview}=await import('./CompiledCoursePreview');
+  render(<CompiledCoursePreview course={course} origin={shukuPublishOrigin}/>);
 }
 
 if (params.get('demo') === 'survey-template') {

@@ -1,0 +1,146 @@
+[
+  {
+    "kind": "purpose",
+    "code": "teaching",
+    "name": "教学演示",
+    "sort_order": 0
+  },
+  {
+    "kind": "purpose",
+    "code": "paper",
+    "name": "论文分享",
+    "sort_order": 1
+  },
+  {
+    "kind": "purpose",
+    "code": "meeting",
+    "name": "组会报告",
+    "sort_order": 2
+  },
+  {
+    "kind": "discipline",
+    "code": "computer-science",
+    "name": "计算机",
+    "sort_order": 0
+  },
+  {
+    "kind": "discipline",
+    "code": "mathematics",
+    "name": "数学",
+    "sort_order": 1
+  },
+  {
+    "kind": "discipline",
+    "code": "physics",
+    "name": "物理",
+    "sort_order": 2
+  },
+  {
+    "kind": "discipline",
+    "code": "chemistry",
+    "name": "化学",
+    "sort_order": 3
+  },
+  {
+    "kind": "discipline",
+    "code": "biology",
+    "name": "生物",
+    "sort_order": 4
+  },
+  {
+    "kind": "discipline",
+    "code": "earth-science",
+    "name": "地球科学",
+    "sort_order": 5
+  },
+  {
+    "kind": "discipline",
+    "code": "astronomy",
+    "name": "天文学",
+    "sort_order": 6
+  },
+  {
+    "kind": "discipline",
+    "code": "engineering",
+    "name": "工程技术",
+    "sort_order": 7
+  },
+  {
+    "kind": "discipline",
+    "code": "energy",
+    "name": "能源",
+    "sort_order": 8
+  },
+  {
+    "kind": "discipline",
+    "code": "agriculture",
+    "name": "农学",
+    "sort_order": 9
+  },
+  {
+    "kind": "discipline",
+    "code": "medicine",
+    "name": "医学",
+    "sort_order": 10
+  },
+  {
+    "kind": "discipline",
+    "code": "economics",
+    "name": "经济学",
+    "sort_order": 11
+  },
+  {
+    "kind": "discipline",
+    "code": "management",
+    "name": "管理学",
+    "sort_order": 12
+  },
+  {
+    "kind": "discipline",
+    "code": "law",
+    "name": "法学",
+    "sort_order": 13
+  },
+  {
+    "kind": "discipline",
+    "code": "literature",
+    "name": "语言文学",
+    "sort_order": 14
+  },
+  {
+    "kind": "discipline",
+    "code": "history",
+    "name": "历史",
+    "sort_order": 15
+  },
+  {
+    "kind": "discipline",
+    "code": "philosophy",
+    "name": "哲学",
+    "sort_order": 16
+  },
+  {
+    "kind": "discipline",
+    "code": "education",
+    "name": "教育学",
+    "sort_order": 17
+  },
+  {
+    "kind": "discipline",
+    "code": "psychology",
+    "name": "心理学",
+    "sort_order": 18
+  },
+  {
+    "kind": "discipline",
+    "code": "art",
+    "name": "艺术",
+    "sort_order": 19
+  },
+  {
+    "kind": "badge",
+    "code": "official",
+    "name": "官方作品",
+    "sort_order": 0
+  }
+]

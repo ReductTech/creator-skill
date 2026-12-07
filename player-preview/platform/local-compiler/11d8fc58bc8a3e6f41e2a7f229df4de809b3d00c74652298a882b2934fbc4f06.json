@@ -1,0 +1,239 @@
+{
+ "schema": 1,
+ "about": "Bundled web fonts of the default course style. The sources are committed WOFF2 files in sources/ (licences in licenses/), so image and course builds need no network; tooling/course-build/fonts/shuku_fonts.py pack rebuilds them from the pinned upstream fonts (\"from\"). \"keep\": \"gb2312\" keeps every non-Han character and the 6763 Han characters of GB 2312. The course build subsets them to the characters each course uses. Family names are CSS aliases; the subsets keep their own name and licence records. Keep in sync with PDF_LAYOUT_WEB_FONTS in frontend pdfLayoutFonts.ts.",
+ "families": {
+  "Shuku Sans SC": {
+   "face": "hei",
+   "weights": {
+    "400": {
+     "source": "noto-sans-sc",
+     "axes": {
+      "wght": 400
+     }
+    },
+    "700": {
+     "source": "noto-sans-sc",
+     "axes": {
+      "wght": 700
+     }
+    }
+   }
+  },
+  "Shuku Serif SC": {
+   "face": "song",
+   "weights": {
+    "400": {
+     "source": "noto-serif-sc",
+     "axes": {
+      "wght": 400
+     }
+    },
+    "700": {
+     "source": "noto-serif-sc",
+     "axes": {
+      "wght": 700
+     }
+    }
+   }
+  },
+  "Shuku Kai": {
+   "face": "kai",
+   "also": [
+    "fangsong"
+   ],
+   "weights": {
+    "400": {
+     "source": "lxgw-wenkai-regular"
+    },
+    "700": {
+     "source": "lxgw-wenkai-medium"
+    }
+   }
+  },
+  "Shuku Mono": {
+   "face": "mono",
+   "weights": {
+    "400": {
+     "source": "cousine-regular"
+    },
+    "700": {
+     "source": "cousine-bold"
+    }
+   }
+  },
+  "Shuku Serif": {
+   "face": "latin_serif",
+   "weights": {
+    "400": {
+     "source": "tinos-regular"
+    },
+    "700": {
+     "source": "tinos-bold"
+    }
+   }
+  },
+  "Shuku Sans": {
+   "face": "latin_sans",
+   "weights": {
+    "400": {
+     "source": "arimo",
+     "axes": {
+      "wght": 400
+     }
+    },
+    "700": {
+     "source": "arimo",
+     "axes": {
+      "wght": 700
+     }
+    }
+   }
+  }
+ },
+ "sources": {
+  "noto-sans-sc": {
+   "file": "NotoSansSC-wght.gb2312.woff2",
+   "size": 2216460,
+   "sha256": "4a861f00dd0c413d19fb5f390e92f2d07e7634e6f552d4c456c792cb94808989",
+   "keep": "gb2312",
+   "license": "OFL-1.1",
+   "license_file": "licenses/NotoSansSC-OFL.txt",
+   "upstream": "Noto Sans SC, variable (the Google Fonts build of Source Han Sans SC / 思源黑体 SC)",
+   "version": "google/fonts@06bfe0d6",
+   "from": {
+    "file": "NotoSansSC-wght.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/06bfe0d62a98375cb09c942fa18e68bd32cff057/ofl/notosanssc/NotoSansSC%5Bwght%5D.ttf",
+    "size": 17772300,
+    "sha256": "a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da"
+   }
+  },
+  "noto-serif-sc": {
+   "file": "NotoSerifSC-wght.gb2312.woff2",
+   "size": 2994212,
+   "sha256": "6b4095d6dd49c475b4cbd6e295242a90e5fbdd031c0c53c9a116b947a26be38e",
+   "keep": "gb2312",
+   "license": "OFL-1.1",
+   "license_file": "licenses/NotoSerifSC-OFL.txt",
+   "upstream": "Noto Serif SC, variable (the Google Fonts build of Source Han Serif SC / 思源宋体 SC)",
+   "version": "google/fonts@06bfe0d6",
+   "from": {
+    "file": "NotoSerifSC-wght.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/06bfe0d62a98375cb09c942fa18e68bd32cff057/ofl/notoserifsc/NotoSerifSC%5Bwght%5D.ttf",
+    "size": 25125512,
+    "sha256": "050080d9255a86808f2945bffac582b31ef32bc36411ce29563b4961670c66f9"
+   }
+  },
+  "lxgw-wenkai-regular": {
+   "file": "LXGWWenKai-Regular.gb2312.woff2",
+   "size": 1873532,
+   "sha256": "90423dd252eef7b0752241b6c978ed525957a409da95ffe18207f81268309b4a",
+   "keep": "gb2312",
+   "license": "OFL-1.1",
+   "license_file": "licenses/LXGWWenKai-OFL.txt",
+   "upstream": "LXGW WenKai Regular / 霞鹜文楷",
+   "version": "v1.530",
+   "from": {
+    "file": "LXGWWenKai-Regular.ttf",
+    "url": "https://github.com/lxgw/LxgwWenKai/releases/download/v1.530/LXGWWenKai-Regular.ttf",
+    "size": 25928940,
+    "sha256": "2d73eea94ad808999d90c0000c239a84a33b09d4bc6ab6c5b8bbf1eda8a7fc8b"
+   }
+  },
+  "lxgw-wenkai-medium": {
+   "file": "LXGWWenKai-Medium.gb2312.woff2",
+   "size": 1932996,
+   "sha256": "5aea0fcbff41833613b1091a8979d8514624cf2652ff46b385dd9497d23d2094",
+   "keep": "gb2312",
+   "license": "OFL-1.1",
+   "license_file": "licenses/LXGWWenKai-OFL.txt",
+   "upstream": "LXGW WenKai Medium / 霞鹜文楷（用作粗体）",
+   "version": "v1.530",
+   "from": {
+    "file": "LXGWWenKai-Medium.ttf",
+    "url": "https://github.com/lxgw/LxgwWenKai/releases/download/v1.530/LXGWWenKai-Medium.ttf",
+    "size": 25800076,
+    "sha256": "f4b8a34d1f838fe411540cb7c97b1c384ac9738a876c4104500bc42508b2312a"
+   }
+  },
+  "arimo": {
+   "file": "Arimo-wght.woff2",
+   "size": 213352,
+   "sha256": "a465c009ec4b953d18e35b413e5c859b4b131750d0cdec2c5613b57a0e5e834f",
+   "keep": "all",
+   "license": "OFL-1.1",
+   "license_file": "licenses/Arimo-OFL.txt",
+   "upstream": "Arimo, variable (metric-compatible with Arial)",
+   "version": "google/fonts@06bfe0d6",
+   "from": {
+    "file": "Arimo-wght.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/06bfe0d62a98375cb09c942fa18e68bd32cff057/ofl/arimo/Arimo%5Bwght%5D.ttf",
+    "size": 496268,
+    "sha256": "e43898b143ec826ac8cb4034816458a7047fbe0836558de2a1f8c6223ae3e0ca"
+   }
+  },
+  "tinos-regular": {
+   "file": "Tinos-Regular.woff2",
+   "size": 172448,
+   "sha256": "7337b8b8b34dfe5e2e77e90c7e5b7e714bd5d6230d2bf07aa6b2fdabce073fec",
+   "keep": "all",
+   "license": "OFL-1.1",
+   "license_file": "licenses/Tinos-OFL.txt",
+   "upstream": "Tinos Regular (metric-compatible with Times New Roman)",
+   "version": "google/fonts@06bfe0d6",
+   "from": {
+    "file": "Tinos-Regular.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/06bfe0d62a98375cb09c942fa18e68bd32cff057/ofl/tinos/Tinos-Regular.ttf",
+    "size": 521588,
+    "sha256": "60a0e8ef0c04dd5dd69ffe91025fa2ae5836cbd35600a82ba031977557e2cb61"
+   }
+  },
+  "tinos-bold": {
+   "file": "Tinos-Bold.woff2",
+   "size": 191592,
+   "sha256": "4340d74d39e45ca665085358d1d38757edd1c55c59b2e30e34c5b48017a25393",
+   "keep": "all",
+   "license": "OFL-1.1",
+   "license_file": "licenses/Tinos-OFL.txt",
+   "upstream": "Tinos Bold",
+   "version": "google/fonts@06bfe0d6",
+   "from": {
+    "file": "Tinos-Bold.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/06bfe0d62a98375cb09c942fa18e68bd32cff057/ofl/tinos/Tinos-Bold.ttf",
+    "size": 597880,
+    "sha256": "393269dbab8899f938db19783eca5eac92eb431f7ae0ab45b8349ca895f1a06b"
+   }
+  },
+  "cousine-regular": {
+   "file": "Cousine-Regular.woff2",
+   "size": 102840,
+   "sha256": "fb7570463811c778f49fe73bb0fefe702bdf871d74d2c521a4c96082fbd7285c",
+   "keep": "all",
+   "license": "OFL-1.1",
+   "license_file": "licenses/Cousine-OFL.txt",
+   "upstream": "Cousine Regular (metric-compatible with Courier New)",
+   "version": "google/fonts@06bfe0d6",
+   "from": {
+    "file": "Cousine-Regular.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/06bfe0d62a98375cb09c942fa18e68bd32cff057/ofl/cousine/Cousine-Regular.ttf",
+    "size": 296856,
+    "sha256": "1da22250675fc4c42fcf3a9736c44bc0570516105331443b663fd5cfbd1412fe"
+   }
+  },
+  "cousine-bold": {
+   "file": "Cousine-Bold.woff2",
+   "size": 103984,
+   "sha256": "253a8d581a7ed309600eb7da3b6007226350b43560ae4a3e844908d3c5db20d5",
+   "keep": "all",
+   "license": "OFL-1.1",
+   "license_file": "licenses/Cousine-OFL.txt",
+   "upstream": "Cousine Bold",
+   "version": "google/fonts@06bfe0d6",
+   "from": {
+    "file": "Cousine-Bold.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/06bfe0d62a98375cb09c942fa18e68bd32cff057/ofl/cousine/Cousine-Bold.ttf",
+    "size": 298048,
+    "sha256": "17c8a7245156d2253531c9e529474937b09d9f641c5ae7695c5e33f22822eef4"
+   }
+  }
+ }
+}

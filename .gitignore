@@ -12,6 +12,11 @@ coverage/
 playwright-report/
 test-results/
 _scratchpad/
+
+# Local preview checks
+preview-ready.json
+preview-cache/
+
 .DS_Store
 Thumbs.db
 .env

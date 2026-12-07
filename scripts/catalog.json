@@ -102,7 +102,7 @@
       "path": "scripts/media/capture_slides.py",
       "runtime": "python",
       "description": "读取实际 术库 页序",
-      "effects": "浏览器读取页面；可启动临时 Vite；不写图片",
+      "effects": "浏览器读取页面；可启动已构建成品的临时文件服务；不写图片",
       "dependencies": [
         "playwright",
         "PIL"
@@ -159,7 +159,7 @@
       "path": "scripts/checks/course_consistency.py",
       "runtime": "python",
       "description": "对照大纲、实际 Guide、PPT 页序和讲稿",
-      "effects": "读取页面；隔离上下文临时解锁 Guide；可启动临时 Vite；--save-snapshot 仅可写该模块 _scratchpad 内的快照",
+      "effects": "读取页面；隔离上下文临时解锁 Guide；可启动已构建成品的临时文件服务；--save-snapshot 仅可写该模块 _scratchpad 内的快照",
       "dependencies": [
         "playwright",
         "PIL"

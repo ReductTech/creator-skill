@@ -48,8 +48,8 @@ const locations=JSON.parse(process.argv[1]);
 function has(names, dirs){return dirs.some(dir=>{try{const r=createRequire(path.join(dir,'package.json'));for(const n of names)r.resolve(n);return true;}catch{return false;}})}
 console.log(JSON.stringify({supported:Number(process.versions.node.split('.')[0])>=24,
 typescript:has(['typescript'],locations),babel:has(['@babel/parser'],[locations[0]]),
-preview:has(['vite','@vitejs/plugin-react','@tailwindcss/vite','react','react-dom'],[locations[0]]),
-builder:has(['vite','typescript','react','react-dom','@vitejs/plugin-react','@tailwindcss/vite'],[locations[1]])}));"""
+preview:has(['esbuild','esbuild-wasm','react','react-dom'],[locations[0]]),
+builder:has(['esbuild','esbuild-wasm','react','react-dom'],[locations[0]])}));"""
         probe = run_command([node, '-e', script, json.dumps([str(SKILL/'player-preview'), str(shuku/'tooling/course-build')])],
                             cwd=SKILL, env=os.environ.copy(), timeout=15)['result']
         node_ok = bool(probe.get('supported'))
@@ -66,7 +66,7 @@ builder:has(['vite','typescript','react','react-dom','@vitejs/plugin-react','@ta
                 ('PROGRAMFILES(X86)', 'Microsoft/Edge/Application/msedge.exe')))
         except (OSError, RuntimeError):
             pass
-    preview = node_ok and bool(probe.get('preview')) and (SKILL/'player-preview/scripts/start.mjs').is_file()
+    preview = node_ok and bool(probe.get('preview')) and (SKILL/'player-preview/scripts/start.mjs').is_file() and (SKILL/'player-preview/platform/provenance.json').is_file()
     available = {'node': node_ok, 'typescript': node_ok and typescript, 'preview': preview,
                  'babel': node_ok and babel, 'runtime': runtime,
                  'build': node_ok and builder and runtime,
@@ -250,33 +250,18 @@ def local_checks(files, directory, capability, evidence, *, shared=None, actions
             execute(module+'/typecheck',[capability['node'],SKILL/'scripts/checks/typecheck_course.mjs',str(root),module,capability['shukuRoot']])
         else:
             results.append({'check':module+'/typecheck','status':'unverified','reason':'缺少TypeScript或对应课程运行时'})
-        if not available['build']:
-            source_editing(module)
-            results.append({'check':module+'/build','status':'unverified','reason':'构建依赖或Shuku运行时不可用'})
-            results.append({'check':module+'/browser','status':'unverified','reason':'没有本次副本的构建产物'})
-            if available.get('preview') and available['browser']:
-                execute(module+'/standalone-preview', [sys.executable, SKILL/'scripts/checks/check_standalone_preview.py',
-                    '--project',root,'--module',module,'--evidence',evidence/'standalone'/module,
-                    '--node',capability['node']], blocking=False)
-            continue
-        status, _ = execute(module+'/build',[capability['node'],Path(capability['shukuRoot'])/'tooling/course-build/scripts/build.mjs','--module',module],
-            extra_env={'SHUKU_COURSE_SOURCE':str(root),'SHUKU_COURSE_OUTPUT':str(build_output)})
-        source_editing(module, build_output if status == 'passed' else None)
-        if status != 'passed' or not available['browser']:
-            results.append({'check':module+'/browser','status':'unverified','reason':'构建未通过或浏览器依赖不可用'})
-            continue
-        capture = [sys.executable,SKILL/'scripts/media/capture_slides.py','--module',module,'--build-output',build_output]
-        if doc.get('ppt',{}).get('entry'):
-            execute(module+'/browser',capture)
-            if actions:
-                execute(module+'/interactions',[*capture,'--actions',actions,'--state','interactions'])
-            else:
-                results.append({'check':module+'/interactions','status':'unverified','reason':'已检查默认页面；未提供课程专属操作清单，未自动猜测操作'})
-            execute(module+'/course-order',[sys.executable,SKILL/'scripts/checks/course_consistency.py','--module',module,'--build-output',build_output])
-        if doc.get('entry'):
-            execute(module+'/guide-browser',[sys.executable,SKILL/'scripts/checks/check_guide.py','--module',module,'--build-output',build_output])
-            if not doc.get('ppt',{}).get('entry'):
-                results.append({'check':module+'/interactions','status':'unverified','reason':'Guide已检查首屏；课程专属操作和滚动完成条件仍待验证'})
+        source_editing(module)
+        if available.get('preview') and available['browser']:
+            status, result = execute(module+'/standalone-preview', [sys.executable, SKILL/'scripts/checks/check_standalone_preview.py',
+                '--project',root,'--module',module,'--evidence',evidence/'standalone'/module,
+                '--node',capability['node']], blocking=True)
+            results.append({'check':module+'/build','status':status,'engine':'esbuild-wasm','profile':'shuku-react-v1'})
+            results.append({'check':module+'/browser','status':status,'engine':'website-preview'})
+        else:
+            results.append({'check':module+'/build','status':'unverified','reason':'缺少官网编译器快照或浏览器依赖；不回退其他构建器'})
+            results.append({'check':module+'/browser','status':'unverified','reason':'未运行官网同款编译预览'})
+        if actions:
+            results.append({'check':module+'/interactions','status':'unverified','reason':'旧成品截图操作不能冒充隔离 iframe 的交互验收，请在同款预览中实际执行并核对'})
     if build_output.is_dir():
         shutil.move(build_output, evidence/'build')
     # Keep screenshots/source-local check reports after TemporaryDirectory is removed.
