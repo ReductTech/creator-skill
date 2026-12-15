@@ -78,11 +78,23 @@ def diagnose(group: str, tool: str | None = None) -> list[dict]:
                 supported = int(version.removeprefix("v").split(".", 1)[0]) >= 24
             except (OSError, ValueError, subprocess.SubprocessError):
                 version = "version check failed"
+        preview = SCRIPTS.parent / "player-preview"
+        resolved = False
+        if supported and (preview / "platform/provenance.json").is_file():
+            # npm may hoist these dependencies above the package directory.
+            try:
+                probe = subprocess.run(
+                    [node, "-e", "for (const name of ['esbuild-wasm', 'esbuild', 'react', 'react-dom']) require.resolve(name)"],
+                    cwd=preview, capture_output=True, timeout=10,
+                )
+                resolved = probe.returncode == 0
+            except (OSError, subprocess.SubprocessError):
+                pass
         checks.extend([
             {"name": "Node.js >= 24", "available": supported, "detail": version},
             {"name": "npm", "available": bool(shutil.which("npm"))},
             {"name": "Player Preview dependencies",
-             "available": (SCRIPTS.parent / "player-preview/node_modules/esbuild-wasm/package.json").is_file() and (SCRIPTS.parent / "player-preview/platform/provenance.json").is_file(),
+             "available": resolved,
              "optional": True, "detail": "npm run setup"},
         ])
     packages = {name for key in groups for name in GROUPS[key]}

@@ -1,6 +1,14 @@
 # 创作工具索引
 
-先用 `python <Skill>/scripts/tools.py list`、`describe <ID>` 或 `<ID> --help` 查用途和参数，不预读所有源码。原有工具全部保留；默认由course.pack按环境调度，详见[本地环境与窗口](engineering/local-environment.md)。
+优先用 `creator --help` 查看常用命令。源码仓库将 creator 替换为 `node <Skill>/bin/creator.mjs`。demo、init、preview 使用 Node 24+，下面三个命令另需 Python 3.10+（可设 CREATOR_PYTHON）。目录按调用位置解析。
+
+| 命令 | 覆盖范围 |
+|---|---|
+| `creator doctor --group preview` | 检测预览依赖，不安装 |
+| `creator check [目录]` | course.inspect，默认当前目录，只查元数据、编码和本地引用，不验证渲染 |
+| `creator pack <目录>` | course.pack，可能原地转换图片、更新引用并删除旧图。先保留所需原件，不上传 |
+
+高级操作用 `python <Skill>/scripts/tools.py list`、`describe <ID>` 或 `<ID> --help`，详见[本地环境与窗口](engineering/local-environment.md)。
 
 ## 工程、依赖与调用
 
@@ -41,9 +49,7 @@ stdout为JSON、进度写stderr；course.pack输出精简报告与完整报告�
 
 ## 临时目录清理
 
-仅打包任务自动排除 `_scratchpad`，不执行清理，不修改原工程。以下清理命令用于创作收尾或用户另行要求的清理。
-
-每完成一页并完成必要核对，清理该页；课件接近完成时，以及 Git 提交前，清理整门课。已有 `.gitignore` 或打包排除规则不能替代实际清理。需长期保留的已确认设计图、正式资源和记录先保存到工程约定的正式位置或用户交付目录；不要把整个 `_scratchpad` 换名当作清理，也不要让正式代码引用临时目录。
+仅打包时排除临时目录，不执行清理。用户要求清理时先核对范围、保存需保留的资料，再执行下方命令。
 
 支持直接指定任意绝对路径（无需配置 `targetRoot`）；相对路径仍以 `--project` 指定的工程为基准，与当前终端目录无关。指定路径下无嵌套深度限制，也不排除 Shared、`.git`、`node_modules` 等普通目录；只删除其中的 `_scratchpad`，不改动其他内容：
 
@@ -52,9 +58,9 @@ stdout为JSON、进度写stderr；course.pack输出精简报告与完整报告�
 python <Skill绝对路径>/scripts/tools.py scratchpad.clean "F:\course" --apply
 # 默认仅预览；--dry-run 可显式指定
 python <Skill绝对路径>/scripts/tools.py --project "<工程目录>" scratchpad.clean modules/<课程UUID>/pages/<语义页目录>
-# 每页完成后，实际清理该页
+# 只清理指定页面
 python <Skill绝对路径>/scripts/tools.py --project "<工程目录>" scratchpad.clean modules/<课程UUID>/pages/<语义页目录> --apply
-# 创作收尾或提交前，清理该课件所有层级的临时目录
+# 清理指定课件所有层级的临时目录
 python <Skill绝对路径>/scripts/tools.py --project "<工程目录>" scratchpad.clean modules/<课程UUID> --apply
 # 明确需要清理整个已配置工程时
 python <Skill绝对路径>/scripts/tools.py --project "<工程目录>" scratchpad.clean . --apply

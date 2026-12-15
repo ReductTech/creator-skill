@@ -64,7 +64,11 @@
 
 ## 创作流程
 
-**明确目标 → 组织大纲与讲稿 → 设计页面 → 确认设计 → React 实现 → 真实检查与验收**
+**明确目标 → 组织大纲与讲稿 → React 代表页 → 播放器验证 → 连续制作 → 集中验收**
+
+按主要用途选择[教学](scenarios/teaching.md)、[组会](scenarios/research.md)、[答辩](scenarios/defense.md)或[路演](scenarios/pitch.md)。共用[演示流程](formats/presentation/workflow.md)，生图和分阶段确认按需使用。
+
+安装后运行 `creator --help`，源码仓库可用 `node bin/creator.mjs --help`。除 demo、init、preview 外，提供 `creator doctor --group preview`、`creator check <目录>` 和 `creator pack <目录>`。这三条命令使用 Python 3.10+，可通过 CREATOR_PYTHON 指定解释器。check 只查源码，pack 可能转换并删除原图，详见[工具索引](references/tools.md)。
 
 支持两种起点：
 
@@ -211,7 +215,7 @@ npm start -- --project "<工程目录>"
 | Python 辅助工具 | Python 3.10+；额外依赖按工具需要安装 |
 | 页面截图 | Python Playwright、Chromium 和 Pillow |
 | PPTX 原稿导出 | Windows 与桌面版 Microsoft PowerPoint |
-| 视觉设计图 | 用助手可调用的生图工具，先从当页标题构思主图，再浏览当页讲稿核对口播与画面的配合，按视觉方案生图。详见[页面设计指导](references/design/design.md#视觉设计图的工具约束) |
+| 视觉设计 | 直接用 React 验证构图与交互，按需生成插画或示意图。详见[页面设计指导](references/design/design.md) |
 | AI 评阅或 GPU 实验 | 配套服务与配置，按页面功能接入 |
 
 截图依赖可以在宿主工程中按需安装：

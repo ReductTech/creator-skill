@@ -45,6 +45,8 @@
     "bin/",
     "scripts/",
     "references/",
+    "scenarios/",
+    "formats/",
     "assets/visual_samples/",
     "shared/",
     "starter/",
