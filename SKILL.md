@@ -5,7 +5,7 @@ description: 创作、改编和修改术库 Shuku 的 React 交互演示，适�
 
 # 术库演示创作
 
-先看用户要交付什么。纯讨论不建工程，单独写[大纲](references/design/course-outline.md)或[讲稿](references/design/spoken-narration.md)就停在该阶段。已有工程在原目录接续，保留有效确认、UUID 和无关页面。仅改错字或改交互时直接处理受影响部分并复验。
+先判断交付范围。纯讨论不建工程，单独写[大纲](references/design/course-outline.md)或[讲稿](references/design/spoken-narration.md)就停在该阶段。已有工程在原目录接续，保留有效确认、UUID 和无关页面。
 
 ## 选择用途
 
@@ -22,7 +22,14 @@ description: 创作、改编和修改术库 Shuku 的 React 交互演示，适�
 
 ## 创作与交付
 
-- 新作或重设计按[演示流程](formats/presentation/workflow.md)推进。默认直接实现可运行的 React 页面，先验证代表页再连续制作，集中展示。按用户要求提供中间稿或逐页确认。
+**新作、改编、新增和重设计页面必须遵守[演示流程](formats/presentation/workflow.md)。**
+
+1. **大纲必须先确认。** 展示逐页大纲，等用户明确确认后才能开始页面设计。
+2. **每页必须先用 Imagen 生图。** 包括封面和第 4 页以后的所有页面。实现前必须实际调用 Imagen 生成并展示该页完整设计示意图。工具不可用或出图失败就暂停，禁止换用其他模型、截图、文字或直接写 React 绕过。
+3. **前 3 页强制逐页确认。** 封面算第 1 页。每页先等用户确认设计图，再实现并展示真实页面，等用户验收后才开始下一页。第 4 页起强烈推荐继续逐页确认设计和验收效果，可批量反馈，逐页 Imagen 生图和自检仍为必做。
+
+要求快速制作或一次做完也不能省略必做步骤。
+
 - 依据主题或论文[从零组织](references/workflow/from-scratch.md)。需要保留 PPT、PDF、截图或源码对应关系时读[参考改编](references/workflow/reference-adaptation.md)。续作见[共用说明](references/workflow/common.md)。
 - 实现前读[工程规范](references/engineering/implementation.md)。1600×900 等比画布，一页一目录。可见文字用 Typography，公式用 MathFormulaBlock，图表用代码实现，不以整页图片代替。Shared 与示例只读。创建页面、复制工程或处理素材时读[身份与资源](references/engineering/module-assets.md)。
 - 按需查[习题](references/design/quiz.md)、[问卷](references/design/surveys.md)、[模型](references/computing/llm.md)、[GPU](references/computing/gpu.md)。仅用户要求评分时读[评分指南](references/eval/rubric-evaluation.md)。
