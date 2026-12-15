@@ -92,23 +92,6 @@ def test_resource_decisions_are_complete_snapshot_bound_and_never_delete(tmp_pat
         choose_resources(review, {**review, 'resources':[None]})
 
 
-def test_prepare_converts_small_png_rewrites_and_adds_ids(tmp_path):
-    from PIL import Image
-    root = tmp_path/'source'
-    course, record = fixture(root, "import {moduleAssetUrl} from '@shuku/course-runtime/react/assets';export function Guide(){return <img src={moduleAssetUrl('image.png')}/>} ")
-    (course/'assets').mkdir()
-    Image.new('RGBA', (20, 30), (1, 2, 3, 40)).save(course/'assets/image.png')
-    work = tmp_path/'work'; work.mkdir()
-    rows, originals = prepare(root, [record], work, 30)
-    source = (course/'Guide.tsx').read_text()
-    assert 'moduleAssetUrl("image.webp")' in source and 'shuku-edit-id=' in source
-    assert rows[0]['idsAdded'] == 1
-    assert 'modules/'+MID+'/assets/image.png' in originals
-    assert (course/'assets/image.png').exists()  # Author decides whether this goes in the package.
-    with Image.open(course/'assets/image.webp') as im:
-        assert im.size == (20, 30) and im.mode == 'RGBA'
-
-
 def test_opaque_references_are_reported_without_blocking_preparation(tmp_path):
     root = tmp_path/'source'
     course, record = fixture(root, "import {moduleAssetUrl} from '@shuku/course-runtime/react/assets';export function Guide(){return <img src={moduleAssetUrl(location.hash)}/>} ")

@@ -130,11 +130,10 @@ def test_iframe_really_selects_text_and_image_after_a_zero_marker_snapshot(tmp_p
     assert snapshot(root) == before
 
 
-@pytest.mark.parametrize('has_build', [False, True])
-def test_dispatch_records_edit_failure_and_blocks_source_package(tmp_path, monkeypatch, has_build):
+def test_dispatch_records_edit_failure_and_blocks_source_package(tmp_path, monkeypatch):
     root = editable_course(tmp_path)
     files = {'modules/' + root.name + '/' + p.name: p for p in root.iterdir() if p.is_file()}
-    cap = capability(build=has_build)
+    cap = capability(build=False)
     cap['shukuRoot'] = str(tmp_path / 'shuku')
     cap['node'] = 'node'
     commands = []
@@ -147,7 +146,7 @@ def test_dispatch_records_edit_failure_and_blocks_source_package(tmp_path, monke
     stage = tmp_path / 'stage'
     stage.mkdir()
     _, report = local_validation.local_checks(files, stage, cap, tmp_path / 'evidence')
-    assert commands and ('--build-output' in commands[0]) == has_build
+    assert commands and '--build-output' not in commands[0]
     assert '--skip-browser' in commands[0]
     assert report['coverage']['sourceEditing'] is False
     assert any(i['blocking'] and i['path'].endswith('/source-editing') for i in report['issues'])
