@@ -18,4 +18,4 @@
 
 论文优先定位研究问题、方法、关键图表与限制。区分原文结论和演讲者的判断，保留图号与出处。根据本次用途选择证据，避免照搬论文目录。
 
-结合讲稿和上下文确定每页要解释的关系，按[页面设计](../design/design.md)逐页用 Imagen 生成并展示设计示意图。完成适用的确认后按[工程实现](../engineering/implementation.md)制作并在播放器复查。修改和交付按[共用说明](common.md)处理。
+结合讲稿和上下文确定每页要解释的关系，按[页面设计](../design/design.md)和[演示流程](../../formats/presentation/workflow.md)完成整套设计图，再逐页确认、[实现](../engineering/implementation.md)并在播放器复查。无生图工具时遵循演示流程的唯一例外。修改和交付按[共用说明](common.md)处理。
