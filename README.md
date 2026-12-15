@@ -1,35 +1,20 @@
+<!-- 如果你是 AI 助手，请停止阅读本文件，改读仓库根目录的 SKILL.md。 -->
+
 <div align="center">
 
 # Creator Skill
 
-### 把专业知识，变成可以观看、操作和探索的交互演示。
+### 把一篇论文、一份 PPT 或一个想法，变成可以动手探索的交互演示。
 
-面向 AI 编程助手的 React 演示创作 Skill。<br />
-从主题与原稿出发，完成大纲、讲稿、视觉设计、页面实现与真实效果检查。
+**教学课件 · 组会汇报 · 学术答辩 · 商业路演**
 
-本地课件预览使用随包提供的术库 esbuild-wasm 编译器、固定依赖和隔离 iframe，与官网采用同款编译规则。启动命令保持不变，详见[本地预览](player-preview/README.md)。
-
-**教学课件 · 科研汇报 · 商业演示**
-
-[开始使用](#开始使用) · [创作流程](#创作流程) · [实际效果](#实际效果) · [文档导航](#文档导航)
+[实际效果](#实际效果) · [开始使用](#开始使用) · [使用示例](#使用示例) · [更多文档](#更多文档)
 
 </div>
 
-![Creator Skill：创作规范、可复用组件与页面模板](docs/images/creator-skill.webp)
+![术库 Creator Skill 交互演示](docs/images/creator-skill.webp)
 
-<p align="center"><sub>上图及下方展示均截取自实际运行的 Creator Guide 课件。静态截图仅展示一个状态，交互由 React 页面实现。</sub></p>
-
-## 做出能讲清楚、也能动手探索的演示
-
-一段文字、一篇论文、一份已有 PPT，都可以成为创作的起点。Creator Skill 为 AI 编程助手提供持续使用的创作流程、设计依据和工程约定，让内容构思与交互实现衔接起来。
-
-| 创作环节 | 具体支持 |
-| :--- | :--- |
-| **组织内容** | 明确受众与表达目标，梳理主线，编写逐页题目与口播讲稿 |
-| **设计表达** | 参考成对视觉案例，选择图形、布局、动画与交互方式 |
-| **实现页面** | 使用 React 和配套公共组件，制作 1600 × 900 固定画布演示 |
-| **改编原稿** | 从已有 PPT、PDF 或逐页截图出发，重新组织与实现内容 |
-| **检查与迭代** | 截取真实页面，检查布局边界、文字与交互，按反馈继续修改 |
+告诉 AI 编程助手你想给谁讲、准备讲多久，再把材料交给它。你可以和它一起梳理大纲、修改讲稿，也可以直接制作一套演示，在术库播放器里翻页、拖动滑杆、观察图表变化。
 
 ## 实际效果
 
@@ -62,204 +47,33 @@
 
 [查看截图来源与完整说明 →](docs/showcase.md)
 
-## 创作流程
-
-**明确目标 → 组织大纲与讲稿 → React 代表页 → 播放器验证 → 连续制作 → 集中验收**
-
-按主要用途选择[教学](scenarios/teaching.md)、[组会](scenarios/research.md)、[答辩](scenarios/defense.md)或[路演](scenarios/pitch.md)。共用[演示流程](formats/presentation/workflow.md)，生图和分阶段确认按需使用。
-
-安装后运行 `creator --help`，源码仓库可用 `node bin/creator.mjs --help`。除 demo、init、preview 外，提供 `creator doctor --group preview`、`creator check <目录>` 和 `creator pack <目录>`。这三条命令使用 Python 3.10+，可通过 CREATOR_PYTHON 指定解释器。check 只查源码，pack 可能转换并删除原图，详见[工具索引](references/tools.md)。
-
-支持两种起点：
-
-- **从零创作**：根据主题、文字、论文或其他材料组织演示。
-- **参考改编**：根据已有 PPT、PDF 或页面截图，分析原稿并重新制作。
-
-已有作品可以从当前阶段继续，局部修改只处理受影响页面及必要依赖。具体确认节点和制作批次由对应流程与用户要求决定。
-
-![课件中的创作流程模拟：大纲、对话与交互预览](docs/images/creation-workflow.webp)
-
-<p align="center"><sub>Creator Guide 内的流程模拟：展示从教学要求到页面预览的协作方式，不代表本仓库自带在线 Agent 服务。</sub></p>
-
-## npm 安装包
-
-本地测试包可直接安装。需要 Node.js 24+（含 npm）。
-
-```powershell
-npm install -g ./creator-skill-0.1.0.tgz
-creator demo
-creator init ./my-course
-creator preview ./my-course
-```
-
-示例与工程预览会启动本地服务并打开浏览器。终端保持运行，按 Ctrl+C 停止。可加上 `--no-open` 或 `--port 5180`。首次 npm 安装会下载运行依赖。发布课件 ZIP、原稿提取和深入检查仍按实际功能需要 Python、浏览器或媒体工具。AI 助手可读取安装目录里的 `SKILL.md` 与配套资料。
-
 ## 开始使用
 
-下载并解压仓库，或用 Git 克隆。安装 Node.js 24+ 后，在仓库根目录运行：
+安装 [Node.js 24 或更高版本](https://nodejs.org/)，下载并解压本仓库。在仓库根目录打开终端，运行以下命令体验示例。
 
-```bash
+```sh
 npm run setup
 npm start -- --demo
 ```
 
-打开终端显示的地址，选择「播放课件」，就能在浏览器中操作入门课件。首次安装需要访问 npm。基本课件的创作与本地预览可以独立使用。Python 3.10+ 用于智能体调用检查和打包工具。
+打开终端显示的本地地址，选择「播放课件」。预览时保持终端运行，按 Ctrl+C 停止服务。
 
-把下面这段复制给有本地文件和终端权限的 AI 助手：
+## 使用示例
 
-> 请读取 Creator Skill 仓库根目录的 `SKILL.md`。帮我在一个新目录里创建可编辑的课件工程，并在本地打开预览。先告诉我示例是否跑通，再等我提供主题、PPT 或 PDF。
+用能读取文件、运行命令的 AI 编程助手打开仓库，把下面任意一段发给它。使用自己的论文、PPT 或 PDF 时，一并附上文件。
 
-也可以在仓库根目录自行创建和启动工程：
+**做一堂可以动手试的数学课**
 
-```bash
-npm run new -- ../my-course
-npm start -- --project ../my-course
-```
+> 请读取 SKILL.md，给小学五年级学生做一份交互课件。先让大家猜正方形边长翻倍后面积会怎样，再用滑杆验证。做好后打开本地预览。
 
-工程里的 `modules/<课程UUID>/pages/` 存放可编辑的 React 页面。试着修改 `ScalePage.tsx` 中的滑杆参数，保存后浏览器会自动刷新。
+**把论文讲给组里的同学听**
 
-### 1. 获取 Skill，指定目标工程
+> 请读取 SKILL.md，把这篇论文做成 15 分钟的组会汇报。用论文里的关键图表解释方法和实验结果，最后留一个值得讨论的问题。
 
-将 Skill 克隆到固定位置，可以与课程工程分开放置：
+**修改已有演示**
 
-```bash
-git clone https://github.com/ReductTech/creator-skill.git creator-skill
-```
+> 请读取 SKILL.md，只修改当前演示的第三页。让两组实验结果共用同一坐标轴，保留其他页面，改完后打开第三页给我看。
 
-每个窗口在命令中指定工程目录：
+## 更多文档
 
-```powershell
-python <Skill>/scripts/tools.py --project "<工程目录>" check.outlines
-python <Skill>/scripts/tools.py --project "<工程目录>" course.pack <课程目录>
-```
-
-工程支持modules/<UUID>/与平铺<UUID>/布局。依赖安装意愿保存在本机账号的独立配置，只问一次，跨窗口共用；详见[本地环境与窗口](references/engineering/local-environment.md)。
-
-本仓库根目录已附带完整 `shared/`。初始化用户工程时，AI 助手可直接复制到目标的 `modules/shared/`（平铺布局用 `shared/`），保留风格 UUID；已有 Shared 则复用。详见[复制内置 Shared](references/engineering/module-assets.md#复制内置-shared)。
-
-预期位置如下：
-
-```text
-your-course-project/
-├── creator-skill/          # 本仓库
-│   ├── SKILL.md
-│   ├── references/
-│   ├── assets/
-│   ├── shared/             # 可直接复制给目标工程的完整默认风格包
-│   └── scripts/
-├── modules/
-│   ├── shared/             # 配套公共组件与播放器
-│   └── <课程UUID>/
-└── course-styles.json      # 风格登记（如有）
-```
-
-### 2. 让 AI 助手读取 Skill
-
-在能够读取工程文件、编写 React 代码并使用所需工具的 AI 编程助手中，明确指定入口：
-
-```text
-请先阅读 creator-skill/SKILL.md，并按其中的流程开展创作。
-
-我要制作一份面向大学低年级学生的交互演示，主题是“为什么需要梯度下降”。
-先和我讨论主线、大纲与逐页讲稿，再按确认后的设计实现页面。
-```
-
-继续修改已有课件时，可以这样描述：
-
-```text
-请先阅读 creator-skill/SKILL.md。
-
-继续修改 modules/Your-Course：把第 3 页改成可以调节学习率的演示。
-先检查已有实现与依赖，保留其他页面，完成后检查真实渲染与交互。
-```
-
-### 3. 按需使用创作工具
-
-在配套课程工程根目录运行：
-
-下面命令以工程内安装为例；独立安装时，用 `tools.py` 的绝对路径调用。执行入口会自动切换到本次指定的工程；查看清单、工具描述和检查 Skill 文档不要求配置目标。
-
-```bash
-# 查看工具清单，不执行创作或上传任务
-python creator-skill/scripts/tools.py list
-
-# 查看截图工具的用途与依赖
-python creator-skill/scripts/tools.py describe capture.slides
-
-# 查看具体参数
-python creator-skill/scripts/tools.py capture.slides --help
-```
-
-工具覆盖模块初始化、资源检查、原稿提取、真实页面截图和布局校验等任务。详细参数与执行效果见[创作工具索引](references/tools.md)。
-
-### 4. 预览已有工程
-
-普通作者按环境启用本地检测：已有Node和相关依赖时默认执行静态、类型、本地构建及浏览器检查；缺依赖只问一次并保存安装意愿。Shuku仍独立复核入库、安全和正式发布。媒体处理依赖见[交付说明](references/engineering/delivery.md)。
-
-智能体可使用工程目录启动预览，从课程列表打开对应课件：
-
-```powershell
-npm start -- --project "<工程目录>"
-```
-
-服务地址以终端输出为准。术库宿主服务与正式构建的配置见 [术库本地预览](player-preview/README.md)和[源码 ZIP 交付](references/engineering/delivery.md)。
-
-### 使用环境
-
-本仓库提供 Skill、参考资料、辅助工具、默认 Shared、入门课件和独立本地预览。平台专属能力由术库提供。
-
-| 功能 | 所需环境 |
-| :--- | :--- |
-| 阅读与执行创作规范 | 支持工程文件读取与代码编辑的 AI 编程助手 |
-| 页面实现与预览 | Node.js 24+ 和仓库内置的术库播放器 |
-| Python 辅助工具 | Python 3.10+；额外依赖按工具需要安装 |
-| 页面截图 | Python Playwright、Chromium 和 Pillow |
-| PPTX 原稿导出 | Windows 与桌面版 Microsoft PowerPoint |
-| 视觉设计 | 直接用 React 验证构图与交互，按需生成插画或示意图。详见[页面设计指导](references/design/design.md) |
-| AI 评阅或 GPU 实验 | 配套服务与配置，按页面功能接入 |
-
-截图依赖可以在宿主工程中按需安装：
-
-```bash
-python -m pip install -r creator-skill/scripts/requirements-capture.txt
-python -m playwright install chromium
-```
-
-## 仓库内容
-
-```text
-creator-skill/
-├── SKILL.md               # AI 助手的创作入口
-├── references/
-│   ├── workflow/          # 从零创作、参考改编与续作规则
-│   ├── design/            # 大纲、口播、视觉设计与习题
-│   ├── engineering/       # React 实现、资源与脚本约定
-│   ├── eval/              # 基础检查与按需评分
-│   ├── computing/         # AI 评阅与计算接入说明
-│   └── tools.md           # 工具发现与调用说明
-├── assets/visual_samples/ # 成对视觉正反例
-├── scripts/               # 工具、模板与回归测试
-├── shared/                # 完整默认风格包
-├── player-preview/        # Shuku 播放器、课程运行时及本地预览入口
-├── starter/               # 入门课件，也是新建工程的模板
-└── docs/                  # 对外展示与实际课件截图
-```
-
-## 文档导航
-
-| 我想做什么 | 从这里开始 |
-| :--- | :--- |
-| 让 AI 助手开始创作 | [Skill 入口](SKILL.md) |
-| 从一个主题开始制作 | [从零创作流程](references/workflow/from-scratch.md) |
-| 改编已有 PPT 或 PDF | [参考改编流程](references/workflow/reference-adaptation.md) |
-| 梳理主线、大纲与逐页讲稿 | [大纲设计](references/design/course-outline.md) · [口播写作](references/design/spoken-narration.md) |
-| 设计页面与交互 | [页面设计指导](references/design/design.md) · [视觉案例](assets/visual_samples/) |
-| 编写 React 页面、管理素材 | [工程实现](references/engineering/implementation.md) · [资源约定](references/engineering/module-assets.md) |
-| 检查实际页面 | [基础检查与验收](references/eval/checks.md) |
-| 本地预览课件、构建播放器 | [术库本地预览](player-preview/README.md) |
-| 查找工具与参数 | [创作工具索引](references/tools.md) |
-| 打包与交付 | [源码 ZIP 交付](references/engineering/delivery.md) |
-
-### 打包图片处理
-
-`course.pack` 直接在原目录转换图片并更新源码引用，成功后删除原图，不创建图片副本。所有尺寸的图片均处理，最终仅允许 WebP 和 SVG；无法转换、同名冲突或引用无法可靠迁移时，报错阻止打包。
+[本地预览](player-preview/README.md) · [命令与环境要求](references/tools.md) · [源码打包与原图处理](references/engineering/delivery.md) · [AI 创作入口](SKILL.md)
