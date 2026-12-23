@@ -7,7 +7,7 @@ import {defaultMode,modeGuidance,policies} from './modes.mjs';
 export const player={
   read:`${cli} guide player`,
   required:'只做 1600×900 页内内容与交互，翻页、页码、讲稿和全屏由播放器提供。',
-  preview:`禁止重复实现平台能力。首张实页用 ${cli} preview --background，核对并分享实际地址。每门课独立启动，同课复用，不主动关停。截图只用于自检，交付用 ${cli} export。`,
+  preview:`禁止重复实现平台能力。首张实页用 ${cli} preview --background，核对并分享实际地址。每个工程独立启动，同课复用，不主动关停。截图只用于自检，交付用 ${cli} export。`,
 };
 
 export const designBrief = {
@@ -35,15 +35,15 @@ export function locateProject(cwd) {
 }
 export function startAgent(courses,project,command) {
   if (courses.length) return {...basics,stage:'select',project,
-    instructions:'按用户目标选择课程，使用返回的命令接续。新建请使用独立的新目录。',
-    example:`${cli} init lesson --outline outline.json`,
+    instructions:'按用户目标选择工程，使用返回的命令接续。新建请使用独立的新目录。',
+    example:`${cli} init <project> --outline outline.json`,
     courses:courses.map(({id,title})=>({id,title,command:command('agent --module '+id)}))};
   return {...basics,stage:'start',project,defaultMode,
-    instructions:`已有课件用 ${cli} ${entry} --project 目录。先读设计指南并整理大纲与逐页视觉方案，再用 init --outline 一次创建工程并导入大纲。`,
+    instructions:`已有内容用 ${cli} ${entry} --project 目录。先读设计指南并整理大纲与逐页视觉方案，再用 init --outline 一次创建工程并导入大纲。`,
     modes:Object.fromEntries(Object.entries(policies).map(([id,p])=>[id,p.instructions])),
-    outlineExample:{title:'课程标题',pages:[{title:'页面标题',snippet:'本页讲稿'}]},
-    outlineGuide:`${cli} guide outline`,example:`${cli} init lesson --outline outline.json --mode standard`,
-    resume:`${cli} ${entry} --project lesson`,demo:`${cli} demo --page 2`};
+    outlineExample:{title:'演示标题',pages:[{title:'页面标题',snippet:'本页讲稿'}]},
+    outlineGuide:`${cli} guide outline`,example:`${cli} init <project> --outline outline.json --mode standard`,
+    resume:`${cli} ${entry} --project <project>`,demo:`${cli} demo --page 2`};
 }
 
 // A complete single decision for the calling assistant. Never execute an approval.
@@ -54,7 +54,7 @@ export function agentTask({project,course,progress,run,open,modeGuide,selectSamp
     resume:run('agent'),openFeedback:open.map(n=>({id:n.id,page:n.page,show:run('feedback show '+n.id),resolveAfterReview:run('feedback resolve '+n.id),...(pages.some(p=>p.id===n.page)?{edit:run('edit '+n.page)}:{})}))};
   if (next==='outline') {
     if (!pages.length) return {...base,stage:'outline',instructions:'按用户材料填写逐页大纲，保存后重新运行 resume。',
-      guide:`${cli} guide outline`,example:{title:'课程标题',pages:[{title:'页面标题',snippet:'本页讲稿'}]},
+      guide:`${cli} guide outline`,example:{title:'演示标题',pages:[{title:'页面标题',snippet:'本页讲稿'}]},
       save:run('outline save outline.json')};
     return {...base,stage:'outlineApproval',instructions:`展示大纲和逐页视觉方案，等用户明确认可后才记录。已有工程只需局部修改时可直接用 ${cli} page edit 定位。`,
       pages:course.pages,recordAfterConfirmation:run('outline approve')};
@@ -74,3 +74,4 @@ export function agentTask({project,course,progress,run,open,modeGuide,selectSamp
     ...(selectSamples&&pages[n-1].sample?{sampleSelection:`先选 1–3 张代表页，用 ${cli} samples set 指定逗号分隔的页码，然后重新运行 resume。默认首张待制作页。`,
       example:run('samples set '+n)}:{})};
 }
+

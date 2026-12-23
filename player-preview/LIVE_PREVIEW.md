@@ -9,4 +9,4 @@ externalClock.ts 普通播放与拖动使用单向 set-time。外部保持播放
 场景自由实现。React 参考适配器合并普通时间目标，并只在明确请求确认时回复。协议为未冻结实验，没有承诺旧试验版本兼容。未实现完整能力检测、安全防护和手机性能基准。未部署正式网站。
 
 
-启动时先读取工程快照，根据 live.json 选择演播布局。识别前使用中性加载页，编译中保留时间轴区域。示例的 outlines.json 注册一个 React 页面，chapters.json 提供该场景内的四个章节。
+启动时先读取工程快照。优先识别 storyboard.json，旧 live.json 保持可读。示例通过 prepare-storyboard.py 将四个 React 场景编入一个 Creator 兼容入口。音频和字幕可分别省略，控件按资源显示。

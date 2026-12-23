@@ -1,22 +1,60 @@
-// Single-scene preview transport. The scene never sees audio, rate or playback state.
+// Playback transport. The scene never sees audio, rate or playback state.
 export type Files=Record<string,Uint8Array>;
 type Track={file:string;startMs?:number;offsetMs?:number};
-type Manifest={version:number;durationMs:number;audio?:Track;captions?:string;chapters?:string};
-export function readTimeline(files:Files,id:string){
+type Manifest={durationMs?:number;audio?:Track;captions?:string;chapters?:string;scenes?:{id?:string;title?:string;entry?:string;durationMs:number;thumbnail?:string}[]};
+type Caption={startMs:number;endMs?:number;text:string};
+type Chapter={startMs:number;title:string;thumbnail?:string};
+type Timeline={durationMs:number;chapters:Chapter[];captions:Caption[];audio?:Track;bytes?:Uint8Array};
+export function readTimeline(files:Files,id:string):Timeline{
  const read=(file:string)=>JSON.parse(new TextDecoder().decode(files[id+'/'+file]).replace(/^\uFEFF/,''));
+ if(files[id+'/storyboard.json']){
+  const board=read('storyboard.json');
+  if(board.version!==1||!Array.isArray(board.scenes)||!board.scenes.length)throw Error('分镜脚本版本或场景列表无效');
+  let durationMs=0;
+  const chapters=board.scenes.map((scene:any)=>{
+   if(!Number.isFinite(scene.durationMs)||scene.durationMs<=0)throw Error('场景时长无效');
+   const startMs=durationMs;
+   durationMs+=scene.durationMs;
+   const image=files[id+'/'+scene.thumbnail];
+   let thumbnail;
+   if(image&&image.length<200000){
+    let binary='';
+    for(const byte of image)binary+=String.fromCharCode(byte);
+    thumbnail='data:image/webp;base64,'+btoa(binary);
+   }
+   return {startMs,title:String(scene.title??scene.id),thumbnail};
+  });
+  const captions=board.subtitles?read(board.subtitles):[];
+  if(!Array.isArray(captions))throw Error('字幕格式无效');
+  const audio:Track|undefined=board.audio;
+  return {durationMs,chapters,captions,audio,bytes:audio?files[id+'/'+audio.file]:undefined};
+ }
  const doc:Manifest=read('live.json');
- if(doc.version!==2||!Number.isFinite(doc.durationMs)||doc.durationMs<=0)throw Error('不支持的演播版本或时长');
+ if(Array.isArray(doc.scenes)){
+  if(!doc.scenes.length)throw Error('live.json 缺少 scenes');
+  let durationMs=0;
+  const chapters=doc.scenes.map((scene:any)=>{
+   if(!Number.isFinite(scene.durationMs)||scene.durationMs<=0)throw Error('场景时长无效');
+   const startMs=durationMs; durationMs+=scene.durationMs;
+   return {startMs,title:String(scene.title??scene.id),thumbnail:undefined};
+  });
+  const captions=doc.captions?read(doc.captions):[];
+  if(!Array.isArray(captions))throw Error('字幕格式无效');
+  const audio:Track|undefined=doc.audio;
+  return {durationMs,chapters,captions,audio,bytes:audio?files[id+'/'+audio.file]:undefined};
+ }
+ const durationMs=doc.durationMs;
+ if(typeof durationMs!=='number'||!Number.isFinite(durationMs)||durationMs<=0)throw Error('live.json 缺少有效时长');
  const list=(file?:string)=>{
   const items=file?read(file):[];
   if(!Array.isArray(items))throw Error('时间标记应为数组');
-  return items.filter(c=>c&&Number.isFinite(c.startMs)&&c.startMs>=0&&c.startMs<doc.durationMs).sort((a,b)=>a.startMs-b.startMs);
+   return items.filter(c=>c&&Number.isFinite(c.startMs)&&c.startMs>=0&&c.startMs<durationMs).sort((a,b)=>a.startMs-b.startMs);
  };
- return {...doc, captions:list(doc.captions).filter(c=>typeof c.text==='string'),
+ return {durationMs, captions:list(doc.captions).filter(c=>typeof c.text==='string'),
   chapters:list(doc.chapters).filter(c=>typeof c.title==='string').map(c=>({...c,thumbnail:/^data:image\/(webp|png|jpeg);base64,/.test(c.thumbnail)?c.thumbnail:undefined})),
   bytes:doc.audio?files[id+'/'+doc.audio.file]:undefined};
 }
 export const channel='shuku-live-v2';
-type Timeline=ReturnType<typeof readTimeline>;
 let sequence=0;
 export function externalClock(doc:Timeline,post:(data:object)=>void,
  update:(ms:number,paused:boolean)=>void,error:(msg:string)=>void,waiting:(active:boolean)=>void=()=>{}){

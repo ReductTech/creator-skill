@@ -70,7 +70,7 @@ if (command==='export' && !(arguments_[0]==='gradcam' && arguments_.length>1)) {
   }
 }
 if (command === 'publish') {
-  console.error('打开本地播放器，选择课程并点击「发布到术库」进入预审和上传确认。此命令不会自动上传。');
+  console.error('打开本地播放器，选择工程并点击「发布到术库」进入预审和上传确认。此命令不会自动上传。');
   command = 'preview';
 }
 if (command === 'open') {
@@ -109,16 +109,16 @@ if (['clone','import','migrate','diagnose','repair'].includes(command)||(command
 } else if (!command || ['help', '--help', '-h'].includes(command)) {
   console.log(`Creator CLI  ${version}
 
-  ${cli} init lesson                 创建两页示例，也可加 --outline plan.json
-  ${cli} context [lesson]            查看任务、规范、待复查页和批注
+  ${cli} init <project>              创建 Presentation 示例，可加 --live 创建 Live 工程
+  ${cli} context [project]           查看任务、规范、待复查内容和批注
   ${cli} page add "实验结果"          新增页面，修改已有页用 ${cli} page edit 2
-  ${cli} preview lesson --background  打开或复用播放器，返回地址
-  ${cli} verify lesson               编译、渲染并截图，可加 --page 2 或 --actions 文件.json
+  ${cli} preview <project> --background  打开或复用播放器，返回地址
+  ${cli} verify <project>            按 Presentation 或 Live 形态检查
   ${cli} feedback list               查看批注，show <编号> 读取详情
-  ${cli} export lesson               在副本中处理素材并导出源码 ZIP 和报告
+  ${cli} export <project>            在副本中处理素材并导出源码 ZIP 和报告
 
 在工程内可省略目录。page 和 feedback 在工程外加 --project 目录。
-多门课用 --module UUID 选择。用 ${cli} help page 或 ${cli} capabilities 查看详细命令。
+多个模块用 --module UUID 选择。用 ${cli} help page 或 ${cli} capabilities 查看详细命令。
 创作规范见 ${cli} guide，详细用法见 ${cli} guide cli。兼容 creator 和原有命令。CLI 不启动模型，内容与交互由当前助手创作。
 `);
 } else {

@@ -46,7 +46,7 @@ export const commands = {
   timing:'timing [--target 5m] [--rate 240] [--pause 秒]',
   lock:'lock list | acquire <页面UUID> --owner 名称 | release <页面UUID> --owner 名称',
   context:'context [工程目录] [--scaffold]',
-  verify:'verify [工程目录] [--page 页码或UUID] [--actions 文件.json] [--contact-sheet] [--output-dir 目录]',
+  verify:'verify [工程目录] [--page 页码或UUID] [--at 时间] [--scene 场景ID] [--from 时间 --to 时间 --interval 时间] [--actions 文件.json] [--contact-sheet] [--output-dir 目录]',
   agent: 'agent [--scaffold]',
   guide: 'guide [名称] [--list | --search 关键词 | --section 标题]',
   skill: 'skill [--list | --search 关键词 | --reference 名称 [--section 标题]]',
@@ -55,6 +55,8 @@ export const commands = {
   mode: 'mode [list | set draft|standard|advanced]',
   samples: 'samples [set 页码或页面UUID列表 | approve | accept]',
   outline: 'outline [show | save <JSON文件> | approve]',
+  storyboard: 'storyboard [show | check]',
+  scene: 'scene add "标题" [--duration 5s] [--name ID] | inspect <场景ID>',
   create: 'create <页码或页面UUID> [--record designed|approved|checked|accepted | --batch-to 结束页码或页面UUID]',
   edit: 'edit <页码或页面UUID> [--redesign]',
   review: 'review <页码或页面UUID>',
@@ -70,7 +72,7 @@ export const commands = {
 const existing = {
   export:'export [工程目录] [--module UUID] [--actions 文件.json] [--checks auto|basic|prepare]',
   version:'--version', help:'help [命令]',
-  init:'init <新目录> [--blank | --outline 文件或-] [--mode draft|standard|advanced]', demo:'demo [--page 页码或UUID] [--no-open]', preview:'preview [list|status|open|restart|stop] [目录] [--page 页码或UUID] [--module UUID或别名] [--background]', open:'open [目录] [--demo]',
+  init:'init <新目录> [--live] [--blank | --outline 文件或-] [--mode draft|standard|advanced]', demo:'demo [--page 页码或UUID] [--no-open]', preview:'preview [list|status|open|restart|stop] [目录] [--page 页码或UUID] [--module UUID或别名] [--background]', open:'open [目录] [--demo]',
   doctor:'doctor [--group preview]', check:'check [目录] | check freshness | consistency | accessibility', pack:'pack <目录> [--copy | --in-place]',
   clone:'clone <源目录> --to 新目录',import:'import <源码.zip> --to 新目录',migrate:'migrate <旧目录> --to 新目录',
   diagnose:'diagnose [目录]',repair:'repair [目录] [--dry-run | --apply]',
@@ -138,7 +140,7 @@ const stages = {
 };
 
 export async function author(command, args) {
-  const flags = {context:['scaffold'],verify:['page','actions','all','contact-sheet','output-dir'],wiki:['dir','from'],timing:['rate','target','pause'],lock:['owner'],status:['stale'],agent:['scaffold'],guide:['list','reference','section','search'],feedback:['actions'],diff:['actions'],page:['name','title','snippet','at','from','to','from-module','to-module','page'],test:['actions'],skill:['list','reference','section','search'], create:['record','batch-to'], edit:['redesign'],
+  const flags = {context:['scaffold'],verify:['page','scene','at','from','to','interval','actions','all','contact-sheet','output-dir'],wiki:['dir','from'],timing:['rate','target','pause'],lock:['owner'],status:['stale'],agent:['scaffold'],guide:['list','reference','section','search'],feedback:['actions'],diff:['actions'],page:['name','title','snippet','at','from','to','from-module','to-module','page'],scene:['duration','name','title'],test:['actions'],skill:['list','reference','section','search'], create:['record','batch-to'], edit:['redesign'],
     screenshot:['all','contact-sheet','output-dir','audit']};
   const common = ['guide','skill','describe','capabilities'].includes(command) ? [] : ['project','module'];
   const options = Object.fromEntries([...common,...(flags[command] ?? []), 'help'].map(k =>
@@ -147,6 +149,7 @@ export async function author(command, args) {
   const syntax = cli+' '+commands[command];
   if (v.help) return console.log(syntax + (common.length ? ' [--project 目录] [--module UUID或别名]' : ''));
   const verify=command==='verify';
+  const verifyRequest=verify;
   if (command==='context' || verify) {
     requireThat(a.length<=1 && !(a.length && v.project!==undefined),syntax);
     if (a.length) v.project=a.shift();
@@ -207,7 +210,7 @@ export async function author(command, args) {
       page:'新增、生成页面骨架、删除、移动或复制页面，更新大纲和静态 deck 注册。',
       diff:'查看页面改动和最近批注的前后图。',
       undo:'撤回最近一次可恢复的页面操作。检测到后续文件冲突时停止。',
-      inspect:'查看课程或指定页面的原始大纲数据。',
+      inspect:'查看工程或指定页面的原始大纲数据。',
     };
     return print({command:a[0], usage:cli+' '+usage[a[0]], description:details[a[0]],
       guide:guides[a[0]] ?? 'references/creator-cli.md',read:`${cli} guide `+(Object.hasOwn(guides,a[0])?a[0]:'cli')});
@@ -227,15 +230,88 @@ export async function author(command, args) {
     return print({...designBrief,defaultMode,modeGuidance,guide:`${cli} guide outline`, instructions:`先讨论受众、材料、时长和主线。仅讨论时无需建工程。获准落盘后使用 ${cli} init <目录> --outline <JSON文件>。`});
   }
   if(agent && !v.module && courses.length!==1) {
-    requireThat(!v.scaffold,'请先选定一个工程和课程，再使用 --scaffold');
+    requireThat(!v.scaffold,'请先选定一个工程和模块，再使用 --scaffold');
     return print(startAgent(courses,project,name=>[cli,commandName(name),...projectArg].join(' ')));
   }
   const matches = courses.filter(c => !v.module || [c.id,c.alias,c.moduleIdentity?.alias].includes(v.module));
-  requireThat(matches.length === 1, '请指定工程和唯一课程 --project 目录 --module UUID。可用课程：' + courses.map(c=>c.id).join(', '));
+  requireThat(matches.length === 1, '请指定工程和唯一模块 --project 目录 --module UUID。可用模块：' + courses.map(c=>c.id).join(', '));
   const course = matches[0];
-  const file = path.join(course.directory,'outlines.json');
+  const file = path.join(course.directory, course.manifest || 'outlines.json');
   const outline = JSON.parse(read(file));
-  requireThat(uuid.test(course.id) && outline.id === course.id && outline.moduleIdentity?.id === course.id, '课程身份不一致');
+  if (course.kind === 'live') {
+    const scenes = Array.isArray(outline.scenes) ? outline.scenes : [];
+    const stateFile = path.join(project,'.creator',course.id+'.json');
+    const state = fs.existsSync(stateFile) ? JSON.parse(read(stateFile)) : {mode:defaultMode,scenes:{}};
+    state.mode = policyFor(state.mode).mode;
+    save(stateFile,state);
+    if (command === 'screenshot' && verifyRequest) {
+      const errors = [];
+      const selected = v.scene ? scenes.find(scene => scene.id === v.scene || scene.title === v.scene) : undefined;
+      if (v.scene && !selected) errors.push('找不到场景：' + v.scene);
+      const durationMs = scenes.reduce((sum, scene) => sum + (Number(scene.durationMs) || 0), 0);
+      return print({ok: errors.length === 0, kind:'live', manifest:file, sceneCount:scenes.length,
+        durationMs, scene:selected?.id, at:v.at, from:v.from, to:v.to, interval:v.interval,
+        checks:{manifest:true, durations:scenes.every(scene => Number.isFinite(scene.durationMs) && scene.durationMs > 0), entries:scenes.every(scene => typeof scene.entry === 'string' && scene.entry)}, errors,
+        note:'Live 验证已检查清单、场景时长和入口。逐帧截图需要在播放器中选择场景后执行。'});
+    }
+    if (command === 'inspect') {
+      requireThat(a.length <= 1, syntax);
+      if (!a.length) return print(outline);
+      const scene = scenes.find(item => item.id === a[0] || item.title === a[0]);
+      requireThat(scene, '找不到场景：' + a[0]);
+      return print(scene);
+    }
+    if (command === 'agent' || command === 'storyboard' || command === 'scene') {
+      if (command === 'storyboard') {
+        requireThat(!a.length || a.length === 1 && ['show','check'].includes(a[0]), syntax);
+        if (a[0] === 'check') {
+          const ids = new Set(), errors=[];
+          let totalMs=0;
+          for (const scene of scenes) {
+            if (!scene.id || ids.has(scene.id)) errors.push('场景 ID 缺失或重复：' + (scene.id || '<empty>'));
+            ids.add(scene.id);
+            if (!(Number.isFinite(scene.durationMs) && scene.durationMs > 0)) errors.push('场景时长无效：' + (scene.id || '<empty>'));
+            totalMs += Number(scene.durationMs) || 0;
+            if (typeof scene.entry !== 'string' || !scene.entry) errors.push('场景入口缺失：' + (scene.id || '<empty>'));
+          }
+          return print({ok:errors.length===0,manifest:file,sceneCount:scenes.length,durationMs:totalMs,errors});
+        }
+      }
+      if (command === 'scene' && a[0] === 'inspect') {
+        requireThat(a.length === 2, syntax);
+        const scene = scenes.find(item => item.id === a[1] || item.title === a[1]);
+        requireThat(scene, '找不到场景：' + a[1]);
+        return print(scene);
+      }
+      if (command === 'scene' && a[0] === 'add') {
+        const title = (v.title ?? a[1] ?? '').trim();
+        requireThat(title, 'scene add 需要场景标题');
+        const durationText = String(v.duration ?? '5s').trim();
+        const match = /^(\d+(?:\.\d+)?)(ms|s|m)$/.exec(durationText);
+        requireThat(match, '场景时长应写成 5s、5000ms 或 1m');
+        const multiplier = match[2] === 'ms' ? 1 : match[2] === 'm' ? 60000 : 1000;
+        const id = (v.name ?? title).trim().replace(/[^A-Za-z0-9_-]+/g,'-').replace(/^-+|-+$/g,'') || randomUUID();
+        requireThat(!scenes.some(scene=>scene.id===id), '场景 ID 已存在：' + id);
+        const scene = {id,title,entry:`scenes/${id}.tsx`,durationMs:Number(match[1])*multiplier};
+        outline.scenes = [...scenes,scene]; save(file,outline);
+        const sceneFile = path.join(course.directory, scene.entry);
+        if (!fs.existsSync(sceneFile)) fs.writeFileSync(sceneFile,
+          `import type {CSSProperties} from 'react';\n\nexport function Scene(){\n  const style: CSSProperties = {width:'100%',height:'100%',display:'grid',placeItems:'center',fontSize:64,color:'#fff',background:'#111827'};\n  return <div data-scene-id={${JSON.stringify(id)}} style={style}>{${JSON.stringify(title)}}</div>;\n}\n\nexport default Scene;\n`);
+        return print(scene);
+      }
+      const rows=[]; let startMs=0;
+      for (const scene of scenes) {
+        rows.push({...scene,startMs});
+        startMs += Number(scene.durationMs) || 0;
+      }
+      return print({kind:'live',manifest:file,title:outline.title,scenes:rows,durationMs:startMs,mode:state.mode,
+        nextCommand:scenes.length ? `${cli} inspect ${scenes[0].id}` : `${cli} scene add "场景标题"`});
+    }
+    if (command === 'status') return print({kind:'live',manifest:file,title:outline.title,mode:state.mode,
+      scenes:scenes.map(scene=>({id:scene.id,title:scene.title,stage:state.scenes?.[scene.id]?.stage||'design'}))});
+    requireThat(false, '当前 Live 工程支持 context、status 和 inspect；页面命令请在 Presentation 工程中使用');
+  }
+  requireThat(uuid.test(course.id) && outline.id === course.id && outline.moduleIdentity?.id === course.id, '模块身份不一致');
   validate(outline.pages);
   const stateFile = path.join(project,'.creator',course.id+'.json');
   // Preserve explicit choices, including in older progress files.
@@ -290,7 +366,7 @@ export async function author(command, args) {
     const id = value.trim().toLowerCase();
     if (!uuid.test(id)) return number(id);
     const index = pages.findIndex(p => p.id === id);
-    requireThat(index >= 0, '当前课程中找不到页面 UUID：' + value);
+    requireThat(index >= 0, '当前工程中找不到页面 UUID：' + value);
     return index + 1;
   }
   if (command==='undo') {
@@ -313,7 +389,7 @@ export async function author(command, args) {
     if(command==='feedback'&&a.length===2&&a[0]==='export')return print(store.exportNotes(path.resolve(a[1])));
     const pageNumber=id=>pages.findIndex(p=>p.id===id)+1 || null;
     if (command==='feedback' && a[0]==='list' && a.length===1) {
-      return print({course:course.id,feedback:store.list().map(n=>({id:n.id,status:n.status,page:n.page,
+      return print({projectId:course.id,feedback:store.list().map(n=>({id:n.id,status:n.status,page:n.page,
         pageNumber:pageNumber(n.page),comment:n.comment,createdAt:n.createdAt}))});
     }
     const diff=command==='diff';
@@ -392,7 +468,7 @@ export async function author(command, args) {
       command='create';
     } else {
       const results=pages.map((p,i)=>({page:i+1,id:p.id,result:verification(p,i)}));
-      return print({course:course.id,title:outline.title,...before,locks:lock(project,course,'list'),
+    return print({projectId:course.id,title:outline.title,...before,locks:lock(project,course,'list'),
         verification:v.stale?results.filter(p=>p.result!=='current'):results,
         openFeedback:open.map(note=>({id:note.id,page:note.page}))});
     }
@@ -522,8 +598,8 @@ export async function author(command, args) {
     context.source=registeredFolder(course,page.id);
     if(context.source)context.source=path.join(course.directory,'pages',context.source);
     else if(current==='implement' && !missing) {
-      requireThat(!v.scaffold,'无法识别静态页面注册，请先检查课件入口。');
-      context.warning='无法定位独立页面目录，请检查课件入口并保留原有注册方式。';
+      requireThat(!v.scaffold,'无法识别静态页面注册，请先检查 Presentation 入口。');
+      context.warning='无法定位独立页面目录，请检查 Presentation 入口并保留原有注册方式。';
     }
     context.snippet=page.snippet??'';
     context.guidance=`${cli} guide`;

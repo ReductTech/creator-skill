@@ -6,8 +6,8 @@
 
 让能运行终端和修改文件的助手在工作目录执行 `cs context`。它不会启动模型。助手负责大纲内容、视觉设计、React 实现和效果判断。CLI 输出 JSON 任务，按需用 `cs guide` 读取文本规范。
 
-- 新作先根据 `outlineExample` 整理大纲，用 `cs init lesson --outline plan.json` 一次建好工程。`--outline -` 接收标准输入。省略模式时默认 Standard。
-- 已有工程用 `cs context --project lesson`，也可在工程内直接运行 `cs context`。遇到多门课，按目标选择 `courses` 里的命令。按批注修改先读 `openFeedback`，使用 `edit` 进入指定页。
+- 新作先根据 `outlineExample` 整理大纲，用 `cs init <project> --outline plan.json` 一次建好工程。`--outline -` 接收标准输入。省略模式时默认 Standard。
+- 已有工程用 `cs context --project <project>`，也可在工程内直接运行 `cs context`。遇到多个模块，按目标选择 `courses` 里的命令。按批注修改先读 `openFeedback`，使用 `edit` 进入指定页。
 - 实现阶段若返回 `scaffold`，执行它即可生成当前页目录并注册，再编辑 `source` 下的源码。重复运行 `cs context --scaffold` 会保留已注册的文件。只运行 `cs context` 不会写文件。
 - 执行 `capture` 后查看真实截图，实测交互。完成当前动作后才能用 `recordAfterAction`。`awaitingUser` 非空时必须先展示内容，用户明确同意后才执行 `recordAfterConfirmation`。用 `resume` 接续。`review` 阶段检查全套页面，不自动发布。
 
@@ -15,15 +15,15 @@
 
 ## 七个常用入口
 
-`cs init lesson` 建工程，`cs context lesson` 获取当前任务，`cs page edit 2 --project lesson` 记录修改起点。`cs preview lesson` 打开播放器，`cs feedback list --project lesson` 查看批注。
+`cs init <project>` 建工程，`cs context <project>` 获取当前任务，`cs page edit 2 --project <project>` 记录修改起点。`cs preview <project>` 打开播放器，`cs feedback list --project <project>` 查看批注。
 
-`cs verify lesson` 默认编译、渲染并截图所有页面。可加 `--page 2` 或逗号分隔的页码、UUID。加 `--actions lesson/actions.json` 时仅在指定页面执行动作，仍会渲染其余选中页。交互和视觉效果由助手结合截图判断，命令不自动记录验收。
+`cs verify <project>` 默认编译、渲染并截图所有页面。可加 `--page 2` 或逗号分隔的页码、UUID。加 `--actions <project>/actions.json` 时仅在指定页面执行动作，仍会渲染其余选中页。交互和视觉效果由助手结合截图判断，命令不自动记录验收。
 
-`cs export lesson` 始终保留原稿并生成源码 ZIP 和报告。默认按可用环境执行检查，要求编译与真实渲染通过时加 `--checks prepare`。与单页导出 `cs page export` 不同。兼容 `creator` 命令和旧版子命令。
+`cs export <project>` 始终保留原稿并生成源码 ZIP 和报告。默认按可用环境执行检查，要求编译与真实渲染通过时加 `--checks prepare`。与单页导出 `cs page export` 不同。兼容 `creator` 命令和旧版子命令。
 
 ## 查找指南
 
-实例管理、离线 Wiki、跨课迁移、素材导入、诊断、批注导出和无损打包详见 [本地工程操作](engineering/workspace.md)，命令为 `cs guide workspace`。
+实例管理、离线 Wiki、跨模块迁移、素材导入、诊断、批注导出和无损打包详见 [本地工程操作](engineering/workspace.md)，命令为 `cs guide workspace`。
 
 `cs guide --search 公式` 在指南正文和标题中查找关键词，返回 reference、section 和 excerpt。用 `cs guide tracking --section 接入与提交` 读取完整章节。`cs guide --list` 返回指南文件、视觉样例 examples、Creator Guide 源目录 guideDir 和埋点组件 trackingExample。按输出的绝对路径读取，安装后无需另找仓库。
 
@@ -47,8 +47,8 @@ create、edit 和 review 按当前阶段与标题、讲稿关键词推荐 guides
 仅讨论时运行 `cs outline` 获取任务和指南，无需建工程。用户授权写入后再初始化。已有工程直接进入工程目录。
 
 ```sh
-cs init lesson --blank
-cd lesson
+cs init <project> --blank
+cd <project>
 cs outline
 ```
 
@@ -70,7 +70,7 @@ cs outline
 
 ## 选择模式与接续
 
-`cs init lesson --blank` 建空白工程，省略 `--mode` 默认 Standard。工程命令默认使用当前目录，也支持 `--project <工程目录>`。多套课程用 `--module <课程UUID或别名>` 选择。
+`cs init <project> --blank` 建空白工程，省略 `--mode` 默认 Standard。工程命令默认使用当前目录，也支持 `--project <工程目录>`。多套工程用 `--module <工程UUID或别名>` 选择。
 
 - `cs mode list` 可在任意目录运行。`cs mode` 查看当前策略，`cs mode set advanced` 切换模式并结束现有批量授权。`cs guide standard` 读取对应指南。
 - `cs status` 返回每页阶段、样板 UUID 和下一步 `nextCommand`。`awaitingUser` 非空表示需要等待用户明确同意，不能直接执行确认命令。`cs create 1` 只读取任务，可替换为页面 UUID。页码从 1 开始，封面算第 1 页。`cs inspect 1` 查讲稿，`cs review 1` 查验收要求。
@@ -94,14 +94,14 @@ cs outline
 
 ## 修改已有页面
 
-在 `.creator/<课程UUID>.json` 保存模式与进度，独立于大纲和提交内容。旧版已有进度延续 Advanced。改动大纲后按当前模式确认，改标题、讲稿或切换封面身份的页面重新制作。接续时可检测静态页面源码变动，变动页需重新自检。动态注册和设计图由助手核对。
+在 `.creator/<工程UUID>.json` 保存模式与进度，独立于大纲和提交内容。旧版已有进度延续 Advanced。改动大纲后按当前模式确认，改标题、讲稿或切换封面身份的页面重新制作。接续时可检测静态页面源码变动，变动页需重新自检。动态注册和设计图由助手核对。
 
-- 局部修改用 `cs page edit 2`。已有课件入口但无创作记录时，也可直接修改第 2 页，无需补做前页。
+- 局部修改用 `cs page edit 2`。已有内容入口但无创作记录时，也可直接修改第 2 页，无需补做前页。
 - 例如先用 Draft 完成 10 页，再执行 `cs mode set advanced`。取得大纲确认并记录后，用 `cs page edit 8 --redesign` 单独重做第 8 页，完成后再对第 9、10 页分别执行。其他页保留原进度。切换模式不会把 `checked` 自动改为 `accepted`。用户验收后可在 Advanced 直接记录 `accepted`。
 
 ## 操作页面
 
-以下命令在课件工程目录执行，也可附加 `--project lesson`。定位支持当前页码和页面 UUID。操作会实际写入工程，先核对目标课程和修改范围。
+以下命令在内容工程目录执行，也可附加 `--project <project>`。定位支持当前页码和页面 UUID。操作会实际写入工程，先核对目标工程和修改范围。
 
 | 命令 | 行为 |
 |---|---|
@@ -110,9 +110,9 @@ cs outline
 | `cs page duplicate 2 --title "第二组实验" --name TrialPage` | 在原页之后插入独立副本，复制页面目录并分配新页面 UUID，跳过临时文件夹 |
 | `cs page move 4 2` | 把原第 4 页移到最终第 2 位，保留 UUID，调整大纲和注册顺序 |
 | `cs page remove 3` | 移除条目和注册，独立页目录移入本地历史。至少保留一页 |
-| `cs preview --background --page 3` | 启动或复用窗口并定位到目标页，返回地址后服务继续运行。多课工程用 `--module` 独立启动各门课 |
+| `cs preview --background --page 3` | 启动或复用窗口并定位到目标页，返回地址后服务继续运行。多模块工程用 `--module` 独立启动各门课 |
 | `cs diff 3` | 对照最近批注的截图和当前渲染，或查看最近一次相关页面操作的变更 |
-| `cs undo` | 撤回本课程最近一步受支持的页面操作，遇到后续修改冲突时停止 |
+| `cs undo` | 撤回本工程最近一步受支持的页面操作，遇到后续修改冲突时停止 |
 
 命令支持内置示例和静态 `deck.scenes` 数组。生成的页面按大纲顺序注册，只对当前页面建目录。建议用 `--name` 指定有语义的英文组件名。动态图、跨页共用组件等无法安全处理时交给 Agent。生成骨架后仍需完成实际内容、交互和检查。移动封面后核对布局，复制有数据采集的页面时另行检查交互 ID，删除后检查跨页引用。修改大纲后按 `cs status` 处理待确认项。
 
@@ -122,12 +122,12 @@ cs outline
 
 在本地播放器操作到目标状态，点「批注」，拖出矩形或箭头，在弹出的输入框写意见。一个意见可附多处标记。Enter 保存，Shift+Enter 换行。已保存的批注可在「本页批注」中查看。保存不会启动模型，告诉当前助手处理哪些批注即可。
 
-1. `cs feedback list` 返回本课程批注，`cs status` 的 `openFeedback` 列出待处理项。批注编号独立于页码。
-2. `cs feedback show 1` 返回页面 UUID、当前页码、`comment`、`marks`、原图 `before`、带标记图 `marked` 和版本。坐标基于 1600×900，左上为原点，矩形记录左上与右下，箭头按起点和终点记录。`revision` 为课件文件内容摘要，`sourceChanged` 表示课件自批注后发生过变更。先核对最新页面再修改。
+1. `cs feedback list` 返回本工程批注，`cs status` 的 `openFeedback` 列出待处理项。批注编号独立于页码。
+2. `cs feedback show 1` 返回页面 UUID、当前页码、`comment`、`marks`、原图 `before`、带标记图 `marked` 和版本。坐标基于 1600×900，左上为原点，矩形记录左上与右下，箭头按起点和终点记录。`revision` 为内容文件内容摘要，`sourceChanged` 表示内容自批注后发生过变更。先核对最新页面再修改。
 3. `cs diff 2` 可查看第 2 页最近一条批注与当前渲染，保持批注状态。修好并复查后执行 `cs feedback resolve 1` 保存处理后截图，随后可在播放器中打开该批注查看前后对照。若页面已删除，仍能读取原批注。
 4. 默认处理后截图是初始状态。要复现交互，在 `diff` 或 `feedback resolve` 后加 `--actions actions.json`，文件仅包含该页 UUID。执行或断言失败不会标记已处理。批注截图从当时的页面生成，特殊视频、WebGL、外部资源和字体可能存在差异，仍需实测。
 
-`.creator/feedback` 保存批注与截图，`.creator/history` 保存撤回记录与移出的页面。它们不进入课件交付 ZIP。不要把含私人意见的工程目录直接分享给第三方。
+`.creator/feedback` 保存批注与截图，`.creator/history` 保存撤回记录与移出的页面。它们不进入内容交付 ZIP。不要把含私人意见的工程目录直接分享给第三方。
 
 ## 后台截图
 
@@ -145,7 +145,7 @@ cs verify --contact-sheet --output-dir ./evidence
 
 ## 验收指定的交互
 
-先在工程目录用 `cs inspect 2` 取得实际页面 UUID。用它替换下方键名，把 JSON 保存为工程根目录的 `actions.json`。这段示例适用于默认两页课件，滑杆初始值 1，步长 0.25。
+先在工程目录用 `cs inspect 2` 取得实际页面 UUID。用它替换下方键名，把 JSON 保存为工程根目录的 `actions.json`。这段示例适用于默认两页内容，滑杆初始值 1，步长 0.25。
 
 ```json
 {
@@ -160,7 +160,7 @@ cs verify --contact-sheet --output-dir ./evidence
 }
 ```
 
-开发中先运行 `cs verify --actions actions.json`，渲染全部页面并在动作文件列出的页面验证交互，输出操作前后截图，不转换素材、不打包。准备交付时运行 `cs prepare . --actions actions.json`。各页面以 UUID 分组，每页按顺序执行已授权的动作。选择器只作用于课件 iframe。支持 `click`、`fill`、`press`、`wait`（`ms` 为 0 到 10000 的整数）、`expectText`（可见文本包含指定内容）和 `expectValue`（控件值完全匹配）。只点击不能验证计算结果，建议在操作后加断言。
+开发中先运行 `cs verify --actions actions.json`，渲染全部页面并在动作文件列出的页面验证交互，输出操作前后截图，不转换素材、不打包。准备交付时运行 `cs prepare . --actions actions.json`。各页面以 UUID 分组，每页按顺序执行已授权的动作。选择器只作用于内容 iframe。支持 `click`、`fill`、`press`、`wait`（`ms` 为 0 到 10000 的整数）、`expectText`（可见文本包含指定内容）和 `expectValue`（控件值完全匹配）。只点击不能验证计算结果，建议在操作后加断言。
 
 动作文件和页面 ID 在转换前校验。运行失败或动作未执行完时阻止出包。查看摘要中的 `coverage.interactions` 和完整报告中的 `requested`、`completed`，以及证据目录的默认截图和 `-after.png`。未指定动作时只检查默认状态。`pack --checks basic` 不接受动作文件。
 
@@ -177,11 +177,11 @@ cs tools describe assets.compress
 cs tools run assets.compress --help
 ```
 
-例如 `cs tools run check.outlines --project lesson` 与 `cs check pages --project lesson` 执行相同检查。高级工具的参数保留各自约定。依赖、媒体准备和检查报告的具体说明见[工具索引](tools.md)。部分工具仍需 Python、FFmpeg、本地 Shuku 或构建产物。查询命令不会自动安装这些依赖。
+例如 `cs tools run check.outlines --project <project>` 与 `cs check pages --project <project>` 执行相同检查。高级工具的参数保留各自约定。依赖、媒体准备和检查报告的具体说明见[工具索引](tools.md)。部分工具仍需 Python、FFmpeg、本地 Shuku 或构建产物。查询命令不会自动安装这些依赖。
 
 | 任务 | 命令 |
 |---|---|
-| 查看课程、检查身份 | `cs discover .`、`cs check identity` |
+| 查看工程、检查身份 | `cs discover .`、`cs check identity` |
 | 查看页面字段、模块、样式、资源引用 | `cs check pages`、`cs check module`、`cs check styles`、`cs check assets` |
 | 可视化编辑能力、边界 | `cs check editing --help`、`cs check bounds --help` |
 | 素材清单和引用迁移 | `cs assets inspect --module <UUID>`、`cs assets rewrite --help` |
@@ -194,24 +194,23 @@ cs tools run assets.compress --help
 
 ## 媒体处理
 
-建议把整套课程目录作为图片转换范围，以便同时找到引用它的源码。只传 assets 子目录无法更新外部源码。以下命令从工程根目录运行。
+建议把整套工程目录作为图片转换范围，以便同时找到引用它的源码。只传 assets 子目录无法更新外部源码。以下命令从工程根目录运行。
 
 ```sh
-cs compress images modules/<课程UUID>
-cs compress images modules/<课程UUID> --apply
-cs compress videos modules/<课程UUID>/assets --apply --output ../video-output
-cs compress audio modules/<课程UUID>/assets --apply --output ../audio-output
+cs compress images modules/<工程UUID>
+cs compress images modules/<工程UUID> --apply
+cs compress videos modules/<工程UUID>/assets --apply --output ../video-output
+cs compress audio modules/<工程UUID>/assets --apply --output ../audio-output
 cs compress all . --apply --output ../compressed-project
 ```
 
-图片命令默认仅列清单，--apply 会原地转换、迁移引用并删除被替换的旧图。音视频命令默认仅检查，--apply 输出新媒体文件。all 默认仅统计，--apply 使用交付文件清单生成独立课程源码副本并迁移引用，输出目录必须在原目录之外且尚不存在。不复制默认 Shared、工程进度或临时文件。副本用于检查和交付，不等同于完整工程备份。
+图片命令默认仅列清单，--apply 会原地转换、迁移引用并删除被替换的旧图。音视频命令默认仅检查，--apply 输出新媒体文件。all 默认仅统计，--apply 使用交付文件清单生成独立工程源码副本并迁移引用，输出目录必须在原目录之外且尚不存在。不复制默认 Shared、工程进度或临时文件。副本用于检查和交付，不等同于完整工程备份。
 
 ## 提交准备与发布
 
 - `cs check .` 只检查源码，不改图片、不打包。
 - `cs pack .` 打包源码并报告已执行检查。`--checks basic` 仅在明确需要基础打包时使用。基础包可能符合本地归档条件，但没有官网编译与渲染证据。
-- `cs prepare .` 按实际环境执行媒体处理、引用迁移和本地检查。所有课程必须通过官网编译器实际渲染，严重错误会阻止归档。可用 `cs prepare --project lesson --module <课程UUID>` 仅处理指定课程。
+- `cs prepare .` 按实际环境执行媒体处理、引用迁移和本地检查。所有工程必须通过官网编译器实际渲染，严重错误会阻止归档。可用 `cs prepare --project <project> --module <工程UUID>` 仅处理指定工程。
 - `cs publish .` 打开播放器，在界面中点击「发布到术库」后重新运行 prepare。预审和确认上传在术库完成。仅执行命令不会上传。
 
 pack 与 prepare 默认保留原稿。仅 --in-place 会在输入目录内转换图片、更新引用并删除被替换的旧图，后续检查失败也不回滚。指定单目录 A 时，ZIP 和报告写在 A 的父目录，重名自动编号。检查返回的 output、reportPath、submissionReady、localCheckCounts、issues 和 serverPending。submissionReady 为 true 表示本地 ZIP 已核验、没有严重错误、编译和实际渲染通过。仍须向用户说明未验证项、警告和线上待审项。退出码 3 表示依赖设置待处理，按返回的下一步操作继续。
-

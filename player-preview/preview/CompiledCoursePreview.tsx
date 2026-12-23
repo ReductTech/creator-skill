@@ -12,7 +12,7 @@ export function CompiledCoursePreview({course:initial,origin}:{course:Course;ori
  const [course,setCourse]=useState(initial);
  const params=new URLSearchParams(location.search),mode=params.get('view')||params.get('mode')||(course.ppt?.entry?'ppt':'guide');
  const [page,setPage]=useState(params.get('page')||course.pages[0]?.id||'');
- const [build,setBuild]=useState<any>(),[error,setError]=useState(''),[status,setStatus]=useState('正在加载课件…'),[ready,setReady]=useState(false);
+ const [build,setBuild]=useState<any>(),[error,setError]=useState(''),[status,setStatus]=useState('正在加载内容…'),[ready,setReady]=useState(false);
  const frame=useRef<HTMLIFrameElement>(null),worker=useRef<Worker|null>(null);
  // Resolve the shell from the snapshot before mounting any presentation chrome.
  const [isLive,setIsLive]=useState<boolean>();
@@ -27,14 +27,20 @@ export function CompiledCoursePreview({course:initial,origin}:{course:Course;ori
    if(disposed)return;
    const w=worker.current=new Worker('/compiler/worker.js');
    w.onmessage=event=>{if(disposed||event.data.id!==String(request))return;const result=event.data;if(result.error){setError(result.error.map((e:any)=>[e.file,e.line,e.text].filter(Boolean).join(':')).join('\n'));setStatus('编译失败');return;}setBuild({...result,initialPage:activePage.current,files:currentFiles,runtime,bridge:bridge+'\n;'+capture,tailwind,sourceRevision:sourceHash});setStatus('正在验证页面运行…');};
-   w.onerror=()=>{if(!disposed){setError('课件加载失败，请检查预览环境。');setReady(false);}};
+   w.onerror=()=>{if(!disposed){setError('内容加载失败，请检查预览环境。');setReady(false);}};
    const compile=async()=>{const snapshot=await (await get('/__creator/snapshot?course='+encodeURIComponent(course.id))).json();revision=snapshot.revision;sourceHash=snapshot.sourceHash;currentFiles=Object.fromEntries(Object.entries(snapshot.files).map(([path,value])=>[path,Uint8Array.from(atob(value as string),c=>c.charCodeAt(0))]));
-    setIsLive(Object.hasOwn(currentFiles,course.id+'/live.json'));
-    const outlinePath=course.id+'/outlines.json',outline=JSON.parse(new TextDecoder().decode(currentFiles[outlinePath]));outline.style_id='76018445-20ab-4dd9-9543-385d177eb159';currentFiles[outlinePath]=new TextEncoder().encode(JSON.stringify(outline));
+    const livePath=course.id+'/live.json',outlinePath=course.id+'/outlines.json';
+    const liveManifest=Object.hasOwn(currentFiles,livePath);
+    setIsLive(liveManifest);
+    const outline=liveManifest
+      ? {id:course.id,title:course.title,ppt:{entry:course.ppt?.entry||course.entry||'Presentation.tsx'},pages:course.pages}
+      : JSON.parse(new TextDecoder().decode(currentFiles[outlinePath]));
+    outline.style_id='76018445-20ab-4dd9-9543-385d177eb159';
+    currentFiles[outlinePath]=new TextEncoder().encode(JSON.stringify(outline));
     if(disposed)return;
     setCourse(outline);
     if(!outline.pages.some((p:{id:string})=>p.id===activePage.current))updatePage(outline.pages[0]?.id||'');
-    started.current=false;pendingPage.current=null;setBuild(undefined);setError('');setReady(false);setStatus('正在准备课件…');
+    started.current=false;pendingPage.current=null;setBuild(undefined);setError('');setReady(false);setStatus('正在准备内容…');
     w.postMessage({id:String(++request),workspace:{revision:request,files:currentFiles,snapshot:{course_uuid:course.id}},profile,mode});};
    await compile();
    const poll=async()=>{try{const next=await (await get('/__creator/revision?course='+encodeURIComponent(course.id))).json();if(next.revision!==revision)await compile();}catch(e){if(!disposed)setError(String(e));}finally{if(!disposed)timer=setTimeout(poll,1000);}};
@@ -72,7 +78,7 @@ export function CompiledCoursePreview({course:initial,origin}:{course:Course;ori
     }
     pendingPage.current=null;
    }
-   setReady(false);setError(previous=>failure?.message||previous||'课件运行失败，请查看浏览器控制台。');
+   setReady(false);setError(previous=>failure?.message||previous||'内容运行失败，请查看浏览器控制台。');
    return;
   }
   if(mode!=='ppt'){setReady(true);return;}
@@ -86,7 +92,7 @@ export function CompiledCoursePreview({course:initial,origin}:{course:Course;ori
   pendingPage.current=null;
   setReady(true);
  }
- useEffect(()=>{const receive=(event:MessageEvent)=>{if(event.source!==frame.current?.contentWindow)return;const message=event.data;if(message?.channel==='shuku-runtime-diagnostic-v1'&&message.kind==='render-error'&&mode!=='ppt'){setError(message.message||'课件运行失败');setReady(false);}else if(message?.channel==='shuku-player-v1'){if(message.action==='ready'&&mode==='ppt'&&!started.current){
+ useEffect(()=>{const receive=(event:MessageEvent)=>{if(event.source!==frame.current?.contentWindow)return;const message=event.data;if(message?.channel==='shuku-runtime-diagnostic-v1'&&message.kind==='render-error'&&mode!=='ppt'){setError(message.message||'内容运行失败');setReady(false);}else if(message?.channel==='shuku-player-v1'){if(message.action==='ready'&&mode==='ppt'&&!started.current){
     // Navigation is available even when the initial scene never becomes ready.
     started.current=true;
     if(pendingPage.current)navigate(pendingPage.current);
@@ -100,10 +106,12 @@ export function CompiledCoursePreview({course:initial,origin}:{course:Course;ori
   return ()=>clearInterval(timer);
  },[course.id,page,ready,error]);
  const current=course.pages.find(p=>p.id===page);
- const surface=<div className="compiled-course-surface" data-ready={ready}>{build&&<LocalCoursePreview ref={frame} build={build} page={mode==='ppt'?build.initialPage:page} persistentPlayback={mode==='ppt'} nonce={String(build.revision)} onState={onFrameState}/>}{(!ready||error)&&<div className="compiled-course-status" role={error?'alert':'status'}><strong>{error?'课件无法正常运行':status}</strong>{error&&<><pre>{error}</pre></>}</div>}</div>;
- const publish=ready&&!error?<PublishButton course={course.id} origin={origin}/>:<span role="status">{error?'运行检查未通过':'正在验证课件'}</span>;
- if(mode==='guide')return <main className="compiled-guide"><header><a href="/">返回课程列表</a>{publish}</header>{surface}</main>;
+ const surface=<div className="compiled-course-surface" data-ready={ready}>{build&&<LocalCoursePreview ref={frame} build={build} page={mode==='ppt'?build.initialPage:page} persistentPlayback={mode==='ppt'} nonce={String(build.revision)} onState={onFrameState}/>}{(!ready||error)&&<div className="compiled-course-status" role={error?'alert':'status'}><strong>{error?'内容无法正常运行':status}</strong>{error&&<><pre>{error}</pre></>}</div>}</div>;
+ const publish=ready&&!error?<PublishButton course={course.id} origin={origin}/>:<span role="status">{error?'运行检查未通过':'正在验证内容'}</span>;
+ if(mode==='guide')return <main className="compiled-guide"><header><a href="/">返回工程列表</a>{publish}</header>{surface}</main>;
  if(isLive===undefined)return <main className="compiled-course-status" role={error?'alert':'status'}>{error||status}</main>;
  const timeline=isLive?(live.controls??<div className="live-controls live-loading" role={live.error?'alert':'status'}>{live.error||'正在加载演播时间轴…'}</div>):undefined;
  return <LocalPreviewContext.Provider value={{publish:<><Feedback key={page} course={course.id} page={page} frame={frame} revision={ready&&!error?build?.sourceRevision:undefined}/>{publish}</>}}><PptPlayer title={course.title} versionLabel="本地预览" pages={course.pages} activeId={page} notes={typeof current?.snippet==='string'?current.snippet:''} slide={surface} playbackControls={timeline} subtitle={live.subtitle} canEdit={false} onHome={()=>location.assign('/')} onEdit={()=>{}} onSelect={select}/></LocalPreviewContext.Provider>;
 }
+
+
