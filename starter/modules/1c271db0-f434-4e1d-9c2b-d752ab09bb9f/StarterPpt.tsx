@@ -3,7 +3,8 @@ import {CoverPage} from './pages/CoverPage/CoverPage';
 import {ScalePage} from './pages/ScalePage/ScalePage';
 import outline from './outlines.json';
 
-const [cover, scale] = outline.pages;
+const cover = outline.pages[0];
+const scale = outline.pages[1];
 export const deck: DeckDefinition = {
   id: outline.id,
   title: outline.title,

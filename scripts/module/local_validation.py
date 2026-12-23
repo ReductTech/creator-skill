@@ -60,6 +60,9 @@ builder:has(['esbuild','esbuild-wasm','react','react-dom'],[locations[0]])}));""
             from playwright.sync_api import sync_playwright
             with sync_playwright() as playwright:
                 browser = Path(playwright.chromium.executable_path).is_file()
+                cache = os.environ.get('PLAYWRIGHT_BROWSERS_PATH')
+                if cache:
+                    browser = browser or any(Path(cache).glob('chromium_headless_shell-*/**/chrome-headless-shell*'))
             browser = browser or any((Path(os.environ.get(key, ''))/relative).is_file() for key, relative in (
                 ('PROGRAMFILES', 'Google/Chrome/Application/chrome.exe'),
                 ('PROGRAMFILES', 'Microsoft/Edge/Application/msedge.exe'),
@@ -197,6 +200,9 @@ def local_checks(files, directory, capability, evidence, *, shared=None, actions
         try:
             completed = run_command(command, cwd=root, env={**env, **(extra_env or {})}, log=evidence/(name.replace('/','-')+'.log'))
             status = 'passed' if completed['exitCode']==0 else 'failed' if completed['exitCode']==1 else 'unverified'
+            if completed['result'].get('interactionErrors') and not completed['result'].get('errors'):
+                # This record covers default rendering. Report failed actions separately below.
+                status = 'passed'
             if completed['result'].get('errors'):
                 # Capture can use exit 2 for a page that failed after browser startup.
                 # Actual recorded page errors must not be downgraded to a missing dependency.
@@ -251,17 +257,34 @@ def local_checks(files, directory, capability, evidence, *, shared=None, actions
         else:
             results.append({'check':module+'/typecheck','status':'unverified','reason':'缺少TypeScript或对应课程运行时'})
         source_editing(module)
+        plan = (actions or {}).get(module)
         if available.get('preview') and available['browser']:
-            status, result = execute(module+'/standalone-preview', [sys.executable, SKILL/'scripts/checks/check_standalone_preview.py',
-                '--project',root,'--module',module,'--evidence',evidence/'standalone'/module,
-                '--node',capability['node']], blocking=True)
+            command = [sys.executable, SKILL/'scripts/checks/check_standalone_preview.py',
+                       '--project',root,'--module',module,'--evidence',evidence/'standalone'/module,
+                       '--node',capability['node']]
+            if plan:
+                # Keep inputs outside the submitted course and never reread a mutable user file.
+                action_file = directory / (module + '-actions.json')
+                action_file.write_text(json.dumps(plan), encoding='utf-8')
+                command.extend(['--actions', action_file])
+            status, result = execute(module+'/standalone-preview', command)
             results.append({'check':module+'/build','status':status,'engine':'esbuild-wasm','profile':'shuku-react-v1'})
             results.append({'check':module+'/browser','status':status,'engine':'website-preview'})
         else:
             results.append({'check':module+'/build','status':'unverified','reason':'缺少官网编译器快照或浏览器依赖；不回退其他构建器'})
             results.append({'check':module+'/browser','status':'unverified','reason':'未运行官网同款编译预览'})
-        if actions:
-            results.append({'check':module+'/interactions','status':'unverified','reason':'旧成品截图操作不能冒充隔离 iframe 的交互验收，请在同款预览中实际执行并核对'})
+            status, result = 'unverified', {}
+        if plan:
+            completed = result.get('interactions', {})
+            expected = {slide:len(steps) for slide, steps in plan.items()}
+            success = completed == expected and not result.get('interactionErrors') and status == 'passed'
+            results.append({'check':module+'/interactions', 'status':'passed' if success else
+                            'unverified' if status == 'unverified' else 'failed',
+                            'requested':expected, 'completed':completed})
+            for failure in result.get('interactionErrors', []):
+                issues.append({'code':'INTERACTION_FAILED', 'path':module+'/'+failure['page'],
+                               'message':failure['error'][:600], 'blocking':True,
+                               'repair':'核对页面、选择器和预期结果后，使用相同的 --actions 文件重试。'})
     if build_output.is_dir():
         shutil.move(build_output, evidence/'build')
     # Keep screenshots/source-local check reports after TemporaryDirectory is removed.
@@ -283,8 +306,11 @@ def local_checks(files, directory, capability, evidence, *, shared=None, actions
     browser_checks=[r for r in results if r['check'].endswith(('/browser','/guide-browser'))]
     preview_checks=[r for r in results if r['check'].endswith('/standalone-preview')]
     editing_checks=[r for r in results if r['check'].endswith('/source-editing') and r['status']!='not-applicable']
+    interaction_checks = [r for r in results if r['check'].endswith('/interactions')]
+    interactions = {'interactions': len(interaction_checks) == len(actions) and
+                     all(r['status'] == 'passed' for r in interaction_checks)} if actions else {}
     return {name:root/name for name in files}, {'checks':results,'issues':issues,'evidenceDirectory':str(evidence),
-            'coverage':{'localBuild':bool(build_checks) and all(r['status']=='passed' for r in build_checks),
+            'coverage':{**interactions,'localBuild':bool(build_checks) and all(r['status']=='passed' for r in build_checks),
                         'rendering':bool(browser_checks) and all(r['status']=='passed' for r in browser_checks),
-                        'standaloneRendering':bool(preview_checks) and all(r['status']=='passed' for r in preview_checks),
+                        'standaloneRendering':bool(preview_checks) and len(preview_checks) == len(modules) and all(r['status']=='passed' for r in preview_checks),
                         'sourceEditing':bool(editing_checks) and all(r['status']=='passed' and r.get('result',{}).get('coverage',{}).get('sourceEditing') is True for r in editing_checks)}}

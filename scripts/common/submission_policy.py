@@ -51,4 +51,4 @@ def outside_assets_violation(name, size):
 
 def issue(code, path, message, impact, repair, **details):
     return {'code': code, 'path': path, 'message': message, 'impact': impact,
-            'repair': repair, 'recheck': '重新运行 course.pack，确认本项消失；服务器仍独立校验。', **details}
+            'repair': repair, 'recheck': '重新运行 creator pack，确认本项消失；服务器仍独立校验。', **details}

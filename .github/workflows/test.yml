@@ -1,0 +1,25 @@
+name: Creator tests
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm run setup
+      - run: python -m pip install pytest -r scripts/release/requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - run: sudo apt-get install -y ffmpeg fonts-noto-cjk
+      - run: npm run typecheck --prefix player-preview
+      - run: node --test "scripts/tests/*.test.mjs" "modules/**/*.test.mjs"
+      - run: python -m pytest -q -ra scripts/tests scripts/media

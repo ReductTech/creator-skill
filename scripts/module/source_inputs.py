@@ -37,10 +37,6 @@ def default_output(directories):
         except ValueError:  # Inputs on different Windows drives use the first input.
             parent = first.parent
         candidate = parent / 'courses.zip'
-    elif (first / 'outlines.json').is_file():
-        candidate = first.with_name(first.name + '.zip')
-    elif (first / 'modules').is_dir():
-        candidate = first / 'modules.zip'
     else:
         candidate = first.with_name(first.name + '.zip')
     original, number = candidate, 2

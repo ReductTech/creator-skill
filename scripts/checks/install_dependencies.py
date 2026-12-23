@@ -69,7 +69,7 @@ def main(argv=None):
                 results.append({'command':command,'exitCode':process.returncode,'log':str(log)})
                 if process.returncode: break
             result.update(status='error' if any(r['exitCode'] for r in results) else 'retry-capabilities',results=results,
-                          note='重新探测环境并运行 course.pack；安装失败只报告，不再次询问意愿。新装可执行文件可能需要刷新当前窗口PATH。')
+                          note='重新探测环境并运行 creator pack；安装失败只报告，不再次询问意愿。新装可执行文件可能需要刷新当前窗口PATH。')
         print(json.dumps(result,ensure_ascii=False))
         return 2 if result['status']=='error' else 0
     except (OSError,ValueError,subprocess.TimeoutExpired) as error:

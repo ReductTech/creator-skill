@@ -151,7 +151,7 @@ def launch_browser(playwright):
         except PlaywrightError as error:
             errors.append(str(error).splitlines()[0])
     raise RuntimeError(
-        "No supported Chromium browser found. Run 'python -m playwright install chromium' first.\n"
+        "No supported Chromium browser found. Run 'creator runtime verify' and 'creator doctor --group capture'.\n"
         + "\n".join(errors)
     )
 
@@ -338,6 +338,33 @@ def inspect_page(
     return page.evaluate(checker, options)
 
 
+def load_actions(path):
+    """Read the same slide-keyed contract for artifact capture and source preview."""
+    try:
+        plan = json.loads(Path(path).read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError) as error:
+        raise ValueError(f"无法读取 --actions 文件 {path}：{error}") from error
+    if not isinstance(plan, dict) or not plan:
+        raise ValueError("--actions 需要非空的 {页面ID: [动作]} 对象。")
+    for slide, steps in plan.items():
+        if not slide or not isinstance(steps, list) or not steps:
+            raise ValueError(f"--actions 页面 {slide} 需要非空动作列表。")
+        for index, step in enumerate(steps, 1):
+            label = f"--actions 页面 {slide} 第 {index} 步"
+            kind = step.get("action") if isinstance(step, dict) else None
+            if kind == "wait":
+                if type(step.get("ms")) is not int or not 0 <= step["ms"] <= 10000:
+                    raise ValueError(label + " 的 ms 应为 0 到 10000 的整数。")
+                continue
+            if kind not in ("click", "fill", "press", "expectText", "expectValue"):
+                raise ValueError(f"{label} 不支持动作 {kind}。")
+            if not isinstance(step.get("selector"), str) or not step["selector"].strip():
+                raise ValueError(label + " 缺少 selector。")
+            if kind != "click" and type(step.get("value")) not in (str, int, float):
+                raise ValueError(label + " 需要字符串或数字 value。")
+    return plan
+
+
 def apply_actions(page, actions):
     for action in actions:
         kind = action.get("action")
@@ -346,6 +373,15 @@ def apply_actions(page, actions):
             if type(delay) is not int or not 0 <= delay <= 10000:
                 raise ValueError("Action wait must be an integer from 0 to 10000 ms.")
             page.wait_for_timeout(delay)
+        elif kind in {"expectText", "expectValue"}:
+            from playwright.sync_api import expect
+            target = page.locator(action["selector"])
+            expected = str(action["value"])
+            if kind == "expectText":
+                expect(target).to_be_visible(timeout=5000)
+                expect(target).to_contain_text(expected, use_inner_text=True, timeout=5000)
+            else:
+                expect(target).to_have_value(expected, timeout=5000)
         elif kind in {"click", "fill", "press"}:
             locator = page.locator(action["selector"])
             if kind == "click":
@@ -454,14 +490,7 @@ def capture_module(args: argparse.Namespace, context_setup=None) -> dict:
             if not thumbnail_output.is_relative_to(thumbnail_root):
                 raise ValueError(f"Thumbnail output must be inside {thumbnail_root}")
             destinations.append(thumbnail_output)
-    actions = (
-        json.loads(project_path(args.actions, external=True).read_text(encoding="utf-8-sig")) if args.actions else {}
-    )
-    if not isinstance(actions, dict) or any(
-        not isinstance(items, list) or any(not isinstance(item, dict) for item in items)
-        for items in actions.values()
-    ):
-        raise ValueError("Actions must map slide IDs to arrays of action objects.")
+    actions = load_actions(project_path(args.actions, external=True)) if args.actions else {}
     from media.thumbnail_profiles import save_thumbnail, save_cover
     files, errors, checks, captured, cover_files = [], [], [], [], []
     with browser_session(

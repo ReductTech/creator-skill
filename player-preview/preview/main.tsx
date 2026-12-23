@@ -1,37 +1,26 @@
-import {useState, type ReactNode} from 'react';
+import {type ReactNode} from 'react';
 import {createRoot} from 'react-dom/client';
 import courses, {shukuPublishOrigin} from 'virtual:preview-catalog';
 import {LocalPreviewContext} from '../src/LocalPreviewContext';
-import {PublishButton} from './PublishButton';
+import {Catalog} from './Catalog';
 
 const container = document.getElementById('root')!;
+// Reuse this tab for explicit navigation. Ordinary preview calls leave it alone.
+if(container.hasAttribute('data-managed')){
+  const windows=new EventSource('/__creator/window');
+  windows.onmessage=({data})=>{
+    const target=new URLSearchParams(data),current=new URLSearchParams(location.search);
+    if(target.get('course')!==current.get('course') ||
+      (target.has('page') && (target.get('page')!==current.get('page') || current.get('mode')!=='ppt'))){
+      location.assign('/?'+target);
+    }
+  };
+}
 const render = (element: ReactNode) => createRoot(container).render(
   <LocalPreviewContext.Provider value={{}}>{element}</LocalPreviewContext.Provider>
 );
 const params = new URLSearchParams(location.search);
 if (!params.has('course') || params.has('demo')) void import('./styles.css');
-
-function Catalog() {
-  const [search, setSearch] = useState('');
-  const visible = courses.filter(course => `${course.title} ${course.id}`.toLowerCase().includes(search.toLowerCase()));
-  return <main className="preview-catalog">
-    <header><span className="preview-eyebrow">术库 / 本地开发</span><h1>课程播放器预览</h1>
-      <p>选择课程查看效果，或先打开播放器交互演示。</p>
-      <a className="preview-demo" href="?demo=1">打开播放器交互演示 →</a>
-      <a className="preview-demo" style={{marginLeft: 24}} href="?demo=survey">预览问卷与调研 →</a>
-    </header>
-    <label className="preview-search">查找课程<input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="输入课程名称或 UUID" /></label>
-    <p className="preview-count">共 {visible.length} 门课程</p>
-    <div className="preview-grid">{visible.map(course => <article key={course.id}>
-      <span className="preview-eyebrow">{course.badge || '教学课程'} · {course.pages.length} 页</span>
-      <h2>{course.title}</h2><p>{course.description || '本地课件预览'}</p>
-      <footer>{course.ppt?.entry && <a href={`?course=${course.id}&view=ppt`}>播放课件 →</a>}
-        {course.entry && <a href={`?course=${course.id}&view=guide`}>课程导览</a>}
-        {!course.entry && !course.ppt?.entry && <span>尚无可预览入口</span>}</footer>
-    </article>)}</div>
-    {!visible.length && <p>{courses.length ? '没有匹配的课程。' : '尚无可预览课程。请按使用说明配置课程工程，然后重启预览。'}</p>}
-  </main>;
-}
 
 async function openCourse(id: string) {
   const course = courses.find(course => course.id === id);
@@ -44,7 +33,10 @@ async function openCourse(id: string) {
   render(<CompiledCoursePreview course={course} origin={shukuPublishOrigin}/>);
 }
 
-if (params.get('demo') === 'survey-template') {
+if(params.has('wiki')){
+  document.title='本地创作 Wiki';
+  void import('./Wiki').then(({Wiki})=>render(<Wiki id={params.get('wiki')!}/>));
+} else if (params.get('demo') === 'survey-template') {
   document.title = '标准问卷控件 · 本地预览';
   import('virtual:preview-survey-template').then(({SurveyTemplateDemo}) => render(<SurveyTemplateDemo />));
 } else if (params.get('demo') === 'survey') {

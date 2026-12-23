@@ -7,14 +7,18 @@
     "setup": "npm ci --prefix player-preview",
     "start": "node player-preview/scripts/start.mjs",
     "new": "node scripts/new_project.mjs",
-    "sync:platform": "node player-preview/scripts/sync-platform.mjs"
+    "sync:platform": "node player-preview/scripts/sync-platform.mjs",
+    "bundle": "node scripts/release/bundle.mjs",
+    "build:runtime": "node scripts/release/build-runtime.mjs",
+    "test:runtime": "node scripts/release/smoke-runtime.mjs"
   },
-  "version": "0.1.0",
-  "description": "React interactive presentation authoring and local Shuku preview",
+  "description": "Creator CLI for interactive React presentations, agent workflows and Shuku preview",
   "bin": {
+    "cs": "bin/cs.mjs",
     "creator": "bin/creator.mjs"
   },
   "dependencies": {
+    "@babel/parser": "7.29.2",
     "@codemirror/autocomplete": "^6.20.4",
     "@codemirror/commands": "^6.11.1",
     "@codemirror/lang-python": "^6.2.1",
@@ -24,8 +28,13 @@
     "@codemirror/view": "^6.43.15",
     "@icon-park/react": "^1.4.2",
     "@lezer/highlight": "^1.2.5",
+    "@types/node": "^22.20.5",
+    "@types/react": "^19.1.8",
+    "@types/react-dom": "^19.1.6",
+    "@types/three": "^0.186.0",
     "esbuild": "^0.28.2",
     "esbuild-wasm": "^0.28.2",
+    "html-to-image": "1.11.13",
     "idb": "8.0.4",
     "lucide-react": "1.63.0",
     "p-queue": "10.0.0",
@@ -34,23 +43,20 @@
     "react-dom": "19.2.7",
     "tailwindcss": "^4.3.3",
     "three": "^0.186.1",
-    "typescript": "^5.8.3",
-    "@babel/parser": "7.29.2",
-    "@types/node": "^22.20.5",
-    "@types/react": "^19.1.8",
-    "@types/react-dom": "^19.1.6",
-    "@types/three": "^0.186.0"
+    "typescript": "^5.8.3"
   },
   "files": [
     "bin/",
     "scripts/",
     "references/",
+    "docs/",
     "scenarios/",
     "formats/",
     "assets/visual_samples/",
+    "assets/examples/",
+    "modules/444f8951-dd2e-42dc-94e5-c5a878618631/",
     "shared/",
     "starter/",
-    "SKILL.md",
     "player-preview/src/",
     "player-preview/preview/",
     "player-preview/runtime/",
@@ -64,7 +70,16 @@
     "!**/__pycache__/**",
     "!scripts/tests/**",
     "!**/_scratchpad/**",
+    "!**/.creator/**",
     "!**/*.pyc",
     "player-preview/platform/"
-  ]
+  ],
+  "version": "0.1.0",
+  "optionalDependencies": {
+    "@creator-skill/runtime-darwin-arm64": "0.1.0",
+    "@creator-skill/runtime-darwin-x64": "0.1.0",
+    "@creator-skill/runtime-linux-arm64": "0.1.0",
+    "@creator-skill/runtime-linux-x64": "0.1.0",
+    "@creator-skill/runtime-win32-x64": "0.1.0"
+  }
 }

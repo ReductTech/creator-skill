@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url';
 import {promisify} from 'node:util';
 
 const pack = promisify(execFile);
-const packScript = fileURLToPath(new URL('../../scripts/module/package_course.py', import.meta.url));
+const packScript = fileURLToPath(new URL('../../bin/creator.mjs', import.meta.url));
 const loopback = /^(?:127\.0\.0\.1|localhost|\[::1\])(?::\d+)?$/;
 
 export function publishOrigin(value = 'https://shuku.reduct.cn') {
@@ -29,7 +29,8 @@ export function publishPackage(courses, env) {
   delete packEnv.NODE_ENV;
   async function prepare(course) {
     try {
-      const result = await pack(env.CREATOR_SKILL_PYTHON || 'python', [packScript, course.directory], {
+      if (env.CREATOR_SKILL_PYTHON && !packEnv.CREATOR_PYTHON) packEnv.CREATOR_PYTHON = env.CREATOR_SKILL_PYTHON;
+      const result = await pack(process.execPath, [packScript, 'prepare', course.directory, '--copy'], {
         env: packEnv,
         maxBuffer: 1024 * 1024,
         windowsHide: true,
@@ -38,7 +39,7 @@ export function publishPackage(courses, env) {
         return error;
       });
       const report = JSON.parse(result.stdout);
-      if (!report.outputCreated || report.status !== 'passed' || !report.uploadEligible) {
+      if (!report.outputCreated || report.status !== 'passed' || !report.uploadEligible || !report.submissionReady) {
         const problem = report.issues?.find(issue => issue.severity === 'serious');
         const missing = report.dependencySetup?.missing;
         const error = missing?.length
@@ -53,7 +54,7 @@ export function publishPackage(courses, env) {
       return {archive};
     } catch (error) {
       if (error.code === 'ENOENT') return {error: '找不到 Python。请安装 Python 3.10+，然后重试。'};
-      return {error: '本地打包未完成。请从终端运行 course.pack 查看详细原因。'};
+      return {error: '本地打包未完成。请从终端运行 creator prepare <课程目录> 查看详细原因。'};
     }
   }
 

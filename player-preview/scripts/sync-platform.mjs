@@ -18,7 +18,7 @@ export async function syncPlatform(shuku){
  const worker=await build({...common,entryPoints:[compiler],format:'iife',plugins:[{name:'local-wasm-url',setup(b){b.onResolve({filter:/esbuild\.wasm\?url$/},()=>({path:'wasm',namespace:'local-wasm'}));b.onLoad({filter:/.*/,namespace:'local-wasm'},()=>({contents:'export default "/compiler/esbuild.wasm"',loader:'js'}));}}]});
  await save('compiler/worker.js',worker.outputFiles[0].contents);
  await save('compiler/esbuild.wasm',await fs.readFile(path.join(shuku,'frontend/node_modules/esbuild-wasm/esbuild.wasm')));
- const frame=await build({...common,entryPoints:[path.join(shuku,'frontend/src/features/authoring/workbench/preview/LocalCoursePreview.tsx')],format:'esm',external:['react']});
+ const frame=await build({...common,entryPoints:[path.join(shuku,'frontend/src/features/authoring/visual-editor/preview/LocalCoursePreview.tsx')],format:'esm',external:['react']});
  await save('compiler/frame.mjs',frame.outputFiles[0].contents);
  await save('compiler/frame.d.mts','import type {ForwardRefExoticComponent,RefAttributes} from "react";export const LocalCoursePreview:ForwardRefExoticComponent<{build:any;page:string;nonce:string;persistentPlayback?:boolean;onState?:(status:string,report?:unknown)=>void}&RefAttributes<HTMLIFrameElement>>;');
  const fonts=await import(pathToFileURL(path.join(shuku,'frontend/scripts/authoring/authoring-fonts.mjs')));

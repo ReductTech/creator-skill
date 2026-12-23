@@ -12,6 +12,7 @@ coverage/
 playwright-report/
 test-results/
 _scratchpad/
+.creator/
 
 # Local preview checks
 preview-ready.json
@@ -25,3 +26,5 @@ Thumbs.db
 !.env.example
 /target-root.json
 /.local/
+
+/release-build/

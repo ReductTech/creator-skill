@@ -3,22 +3,20 @@
 
 html,body,#root{min-height:100%;margin:0}
 body{font-family:"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
-.preview-catalog{max-width:1240px;margin:auto;padding:64px 32px;color:#172b46}
-.preview-catalog>header{margin-bottom:36px}
-.preview-eyebrow{font-size:12px;font-weight:600;letter-spacing:.07em;color:#59718f}
-.preview-catalog h1{font-size:38px;font-weight:700;margin:12px 0}
-.preview-catalog p{color:#62718a;line-height:1.8}
-.preview-demo{display:inline-block;margin-top:18px;color:#2459c2;font-weight:600}
-.preview-search{display:block;font-size:13px;font-weight:600}
-.preview-search input{display:block;box-sizing:border-box;width:100%;max-width:520px;margin-top:10px;padding:13px 16px;border:1px solid #d3ddea;border-radius:8px;font:inherit;background:#f8faff}
-.preview-count{font-size:13px;margin:24px 0 12px}
-.preview-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px}
-.preview-grid article{display:flex;flex-direction:column;padding:24px;border:1px solid #e0e7ef;border-radius:12px;background:#fff}
-.preview-grid h2{font-size:19px;font-weight:650;line-height:1.5;margin:14px 0 8px}
-.preview-grid p{font-size:14px;flex:1;margin-bottom:24px}
-.preview-grid footer{display:flex;gap:20px;font-size:14px;color:#2459c2;font-weight:600}
-.preview-grid footer span{color:#8793a5}
-.preview-catalog a:hover{text-decoration:underline}
 .preview-status{padding:48px;color:#334866;font:16px/1.8 "Microsoft YaHei",sans-serif}
 .preview-status h1{font-size:28px;font-weight:700}
 .preview-status a{color:#2459c2;text-decoration:underline}
+.cw-wiki{display:grid;grid-template-columns:clamp(240px,26vw,350px) 1fr;color:#192f47;background:#fff;height:100vh;font-family:"Segoe UI","Microsoft YaHei",sans-serif}
+.cw-wiki aside,.cw-wiki article{overflow:auto;padding:32px}
+.cw-wiki aside{background:#f2f6fb;border-right:1px solid #dbe3ee}
+.cw-wiki article{padding:46px max(5%,(100% - 860px)/2);line-height:1.85;overflow-wrap:anywhere}
+.cw-wiki h1,.cw-wiki h2,.cw-wiki h3{font-weight:700;margin:24px 0 12px;line-height:1.45}
+.cw-wiki h1{font-size:32px}.cw-wiki h2{font-size:22px}.cw-wiki h3{font-size:18px}
+.cw-wiki p{margin:10px 0}.cw-wiki a{color:#2358aa}
+.cw-wiki small{color:#546982;display:block;margin:14px 0}
+.cw-wiki aside a{display:block;font-size:15px;padding:9px 10px;border-radius:6px}
+.cw-wiki a[aria-current],.cw-wiki aside a:hover{background:#dce9ff;color:#173d79}
+.cw-wiki input{padding:10px 12px;border:1px solid #bccce1;border-radius:8px;width:100%;background:white}
+.cw-wiki pre{background:#13243d;color:white;overflow:auto;padding:16px;border-radius:10px}
+.cw-wiki code{font-size:90%;color:#154a87;background:#f0f5fa;padding:2px 4px;border-radius:4px}
+@media(max-width:680px){.cw-wiki{display:block;height:auto}.cw-wiki aside{max-height:40vh}.cw-wiki article{padding:20px}}

@@ -21,7 +21,7 @@ const configFile=path.join(root,'tsconfig.json');
 const config=fs.existsSync(configFile)?ts.readConfigFile(configFile,ts.sys.readFile):{config:{compilerOptions:{target:'ES2022',module:'ESNext',moduleResolution:'Bundler',jsx:'react-jsx',resolveJsonModule:true,allowSyntheticDefaultImports:true,esModuleInterop:true,skipLibCheck:true,types:['vite/client']}}};
 if(config.error)throw Error(ts.flattenDiagnosticMessageText(config.error.messageText,'\n'));
 const parsed=ts.parseJsonConfigFileContent(config.config,ts.sys,root);
-const options={...parsed.options,noEmit:true,composite:false,incremental:false};
+const options={...parsed.options,strictNullChecks:true,noEmit:true,composite:false,incremental:false};
 if(shuku){
  options.baseUrl=root;
  options.typeRoots=[path.join(tooling,'node_modules/@types')];

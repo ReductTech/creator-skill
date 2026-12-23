@@ -8,7 +8,7 @@
 {"id":"2e5c4732-a40a-4d20-b954-a61507aabc75","moduleIdentity":{"version":1,"id":"2e5c4732-a40a-4d20-b954-a61507aabc75"}}
 ```
 
-示例不能直接作为新课身份。`module.init --title "课程标题"` 自动分配 UUID，或用 `--directory <UUID>` 指定。只创建缺失大纲，不覆盖已有文件。`module.identity --check` 只读检查；不加 `--check` 可补齐缺失身份；UUID 目录使用目录 UUID，只在 UUID 目录补齐缺失身份；非法或冲突时停止，不擅自改写稳定身份。
+示例不能直接作为新课身份。`creator module init --title "课程标题"` 自动分配 UUID，或用 `--directory <UUID>` 指定。只创建缺失大纲，不覆盖已有文件。`creator module identity --check` 只读检查；不加 `--check` 可补齐缺失身份；UUID 目录使用目录 UUID，只在 UUID 目录补齐缺失身份；非法或冲突时停止，不擅自改写稳定身份。
 
 复制为独立新模块时分配新的目录 UUID，同步大纲 id、moduleIdentity.id、path 和运行时 assetId，再核对引用。不要沿用源模块身份。素材文件可以保留原名与字节，上传后自然复用同一 SHA-256 对象。Git 记录整个模块的版本，UUID 不代替 Git 提交。
 
@@ -91,7 +91,7 @@ const images = thumbnails.map(item => (
 
 ## 交付与平台职责
 
-交付运行 [course.pack](delivery.md)，在原目录转换图片并迁移原源码引用，音视频使用临时输出。正式图片为 SVG/WebP，SVG原样保留；转换参数、动态引用和失败处理只在交付文档维护。图片成功转换并迁移引用后删除原图，不创建图片副本；所有尺寸均处理，最终仅保留 WebP 和 SVG。
+交付运行 [`creator pack`](delivery.md)，默认在临时副本中转换素材并迁移引用。正式图片为 SVG/WebP，SVG 原样保留。
 
 Shuku 根据实际文件字节计算 SHA-256、保存不可变版本与资源清单并处理权限。作者只维护真实相对路径，不填写对象键、桶地址、哈希表或构建收据。正式截图与缩略图由平台从当前发布版本生成；已有本地缩略图只能作相应版本的检查参考。缩略图的课程内位置为 `assets/shuku-thumbnails/<页面UUID>.webp`，1600×900、q20；检查截图不是正式缩略图。
 

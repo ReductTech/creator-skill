@@ -60,7 +60,7 @@ def test_directory_shapes_pack_source_and_exclude_shared(tmp_path, shape, shared
     assert result['status'] == 'passed'
     expected = (first.with_name(first.name + '.zip') if shape == 'single' else
                 collection / 'courses.zip' if shape == 'multiple' else
-                project / 'modules.zip' if shape == 'project' else project.with_name(project.name + '.zip'))
+                project.with_name(project.name + '.zip'))
     assert Path(result['output']) == expected
     assert len(result['modules']) == (1 if shape == 'single' else 2)
     assert {m.name: snapshot(m) for m in (first, second) if m} == before
@@ -75,8 +75,7 @@ def test_image_is_converted_in_original_directory(tmp_path):
     directory=course(tmp_path/'source')
     assets=directory/'assets';assets.mkdir()
     (assets/'picture.png').write_bytes(PNG)
-    before=snapshot(directory)
-    result=export_source([directory])
+    result=export_source([directory],copy=False)
     assert result['outputCreated'] and result['media']['counts']['imageConverted']==1
     assert not (assets/'picture.png').exists()
     assert (assets/'picture.webp').is_file()

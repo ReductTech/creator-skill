@@ -12,14 +12,14 @@ from urllib.parse import urlencode
 SCRIPTS = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(SCRIPTS), str(SCRIPTS / "common")]
 from _common import emit_result, report_error, resolve_module
-from media.capture_slides import browser_session
+from media.capture_slides import apply_actions, browser_session, load_actions
 
 
 @contextmanager
 def preview(node, project, evidence):
     ready = evidence / "preview-ready.json"
     env = {**os.environ, "CREATOR_SKILL_PREVIEW_CACHE": str(project.parent / "preview-cache"),
-           "SHUKU_API_URL": ""}
+           "SHUKU_API_URL": "", "CREATOR_SKILL_OPEN": "0"}
     runner = SCRIPTS.parent / "player-preview/scripts/start.mjs"
     with (evidence / "preview-server.log").open("w", encoding="utf-8") as log:
         with subprocess.Popen(
@@ -50,17 +50,31 @@ def preview(node, project, evidence):
                         server.kill()
 
 
-def check_pages(context, base_url, outline, evidence):
-    checked, errors = [], []
+def check_images(frame):
+    failed = frame.evaluate('''async () => {
+        await Promise.all([...document.images].map(i => i.decode().catch(() => {})));
+        return [...document.images].filter(i => !i.complete || !i.naturalWidth).map(i => i.getAttribute('src'));
+    }''')
+    if failed:
+        raise RuntimeError('页面图片加载失败：' + str(failed)[:300])
+
+
+def check_pages(context, base_url, outline, evidence, *, numbers=None, actions=None, audit=None):
+    completed = {}
+    checked, errors, interaction_errors = [], [], []
     deadline = time.monotonic() + 200
     modes = [('ppt', item) for item in outline['pages']] if outline.get('ppt', {}).get('entry') else []
-    if outline.get('entry'):
+    if numbers is not None:
+        modes = [modes[i - 1] for i in numbers]
+        deadline += 60 * len(numbers)
+    elif outline.get('entry'):
         modes.append(('guide', outline['pages'][0]))
     for index, (mode, item) in enumerate(modes, 1):
         if time.monotonic() >= deadline:
             errors.append({'error': '同款预览检查超时，剩余页面未验证。'})
             break
         page = context.new_page()
+        running_actions = False
         try:
             query = urlencode({'course':outline['id'], 'view':mode, 'page':item['id']})
             page.goto(f'{base_url}/?{query}', wait_until='domcontentloaded', timeout=15000)
@@ -75,20 +89,62 @@ def check_pages(context, base_url, outline, evidence):
                     raise RuntimeError('实际页面与大纲身份不一致')
             else:
                 scene = frame.locator('body')
-            failed_images = frame.evaluate("async()=>{await Promise.all([...document.images].map(i=>i.decode().catch(()=>{})));return [...document.images].filter(i=>!i.complete||!i.naturalWidth).map(i=>i.getAttribute('src'))}")
-            if failed_images:
-                raise RuntimeError('页面图片加载失败：'+str(failed_images)[:300])
+            if numbers is not None:
+                frame.wait_for_function('''() => document.fonts.status === "loaded" &&
+                    !document.querySelector('[data-capture-ready="false"],[aria-busy="true"]')''', timeout=15000)
+            check_images(frame)
+            steps = (actions or {}).get(item['id']) if mode == 'ppt' else None
+            if numbers is not None or steps:
+                if numbers is not None:
+                    index = numbers[index - 1]
+                # Remove player chrome and scaling only in the isolated capture tab.
+                page.add_style_tag(content='''
+                    .compiled-course-surface, .compiled-course-surface > iframe {
+                        position:fixed!important; inset:0!important; transform:none!important;
+                        width:1600px!important; height:900px!important; z-index:2147483647!important;
+                    }
+                    *:has(.compiled-course-surface) {
+                        transform:none!important; overflow:visible!important; border-radius:0!important;
+                    }''')
             filename = f'{mode}-{index:03}.png'
-            scene.screenshot(path=str(evidence / filename), timeout=15000)
-            checked.append({'id':item['id'], 'mode':mode, 'screenshot':filename})
+            target_image = page.locator('.compiled-course-surface[data-ready=true] > iframe') if numbers is not None else scene
+            target_image.screenshot(path=str(evidence / filename), timeout=15000)
+            record = {'id':item['id'], 'mode':mode, 'screenshot':filename}
+            if audit:
+                from checks.scene_audit import AUDIT
+                record[audit] = frame.evaluate(AUDIT, audit)
+            checked.append(record)
+            if steps:
+                running_actions = True
+                for step_index, step in enumerate(steps, 1):
+                    try:
+                        apply_actions(frame, [step])
+                        if error.count():
+                            raise RuntimeError(error.inner_text())
+                    except Exception as failure:
+                        raise RuntimeError(f"第 {step_index} 步 {step['action']} 失败：{failure}") from failure
+                frame.wait_for_function('''() => document.fonts.status === 'loaded' &&
+                    !document.querySelector('[data-capture-ready="false"],[aria-busy="true"]')''', timeout=15000)
+                check_images(frame)
+                if error.count() or scene.get_attribute('data-scene-id', timeout=5000) != item['id']:
+                    raise RuntimeError('交互后页面异常或已离开目标页面。')
+                after = f'{mode}-{index:03}-after.png'
+                target_image.screenshot(path=str(evidence / after), timeout=15000)
+                record['afterScreenshot'] = after
+                completed[item['id']] = len(steps)
         except Exception as error:
-            errors.append({'page':item['id'], 'mode':mode, 'error':str(error)})
+            target = interaction_errors if running_actions else errors
+            target.append({'page':item['id'], 'mode':mode, 'error':str(error)})
         finally:
             page.close()
     if not checked and not errors:
         errors.append({'error':'课程没有可预览入口'})
     toolchain = context.request.get(base_url+'/__creator/toolchain').json()
-    return {'pages':checked, 'errors':errors, 'toolchain':toolchain}
+    for slide in (actions or {}).keys() - completed.keys():
+        if not any(e.get('page') == slide for e in errors + interaction_errors):
+            interaction_errors.append({'page':slide, 'error':'未执行指定页面的交互动作。'})
+    return {'pages':checked, 'errors':errors, 'toolchain':toolchain,
+            'interactions':completed, 'interactionErrors':interaction_errors}
 
 
 def main():
@@ -97,16 +153,19 @@ def main():
     parser.add_argument('--project', required=True, type=Path)
     parser.add_argument('--evidence', required=True, type=Path)
     parser.add_argument('--node', required=True)
+    parser.add_argument('--actions', type=Path)
     args = parser.parse_args()
     try:
         _, outline = resolve_module(args.module, args.project)
+        actions = load_actions(args.actions) if args.actions else None
         args.evidence.mkdir(parents=True)
         with preview(args.node, args.project, args.evidence) as address, browser_session(address) as (context, _):
-            result = check_pages(context, address, outline, args.evidence)
+            result = check_pages(context, address, outline, args.evidence, actions=actions)
     except (OSError, RuntimeError, ValueError) as error:
         return report_error(error)
-    emit_result(result, status='failed' if result['errors'] else 'passed')
-    return 1 if result['errors'] else 0
+    failed = bool(result['errors'] or result['interactionErrors'])
+    emit_result(result, status='failed' if failed else 'passed')
+    return int(failed)
 
 
 if __name__ == '__main__':

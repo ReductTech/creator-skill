@@ -18,7 +18,9 @@ export function PageRating({ pageKey }: PageRatingProps) {
 
   useEffect(() => {
     const restored=readCourseState<{rating:number}>(stateKey)?.rating;
-    if(typeof restored==='number'&&Number.isInteger(restored)&&restored>=1&&restored<=5)setRating(restored as PageRatingValue);
+    setPreview(null);
+    setRating(typeof restored === 'number' && Number.isInteger(restored) && restored >= 1 && restored <= 5
+      ? restored as PageRatingValue : null);
   }, [stateKey]);
 
   const submit = (value: PageRatingValue) => {

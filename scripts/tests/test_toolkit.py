@@ -148,7 +148,8 @@ def test_real_capture_uses_existing_engine_for_default_and_click_states(tmp_path
 def test_generated_scaffold_distinguishes_project_baseline_from_new_errors(tmp_path):
     from module.init_module import plan_module
     _,files=plan_module(tmp_path,'2e5c4732-a40a-4d20-b954-a61507aabc75',OUTLINE)
-    result=subprocess.run(['node',str(Path(__file__).with_name('typecheck_scaffold.mjs'))],input=json.dumps(files),text=True,capture_output=True,cwd=ROOT,timeout=60)
+    result=subprocess.run(['node',str(Path(__file__).with_name('typecheck_scaffold.mjs'))],input=json.dumps(files),text=True,capture_output=True,cwd=ROOT,timeout=60,
+                          env={**os.environ,'CREATOR_SKILL_PROJECT_ROOT':str(ROOT)})
     report=json.loads(result.stdout)
     assert report['environmentErrors']==[],report
     assert report['newIssues']==[],report

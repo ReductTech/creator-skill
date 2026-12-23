@@ -23,7 +23,7 @@ GROUPS = {
     "preview": [],
     "capture": ["playwright", "PIL"],
     "upload": ["oss2"],
-    "skill": ["yaml"],
+    "skill": [],
     "media": [],
 }
 
@@ -49,7 +49,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 def diagnose(group: str, tool: str | None = None) -> list[dict]:
     """Return dependency availability without importing optional packages or models."""
-    path_tools = {'course.pack', 'course.discover', 'course.inspect', 'course.images', 'course.videos', 'course.audio'}
+    path_tools = {'course.pack', 'course.compress', 'course.discover', 'course.inspect', 'course.images', 'course.videos', 'course.audio'}
     root = None
     if tool not in path_tools and (group != "preview" or tool is not None):
         if ROOT is not None or os.environ.get("CREATOR_SKILL_PROJECT_ROOT"):
@@ -95,7 +95,7 @@ def diagnose(group: str, tool: str | None = None) -> list[dict]:
             {"name": "npm", "available": bool(shutil.which("npm"))},
             {"name": "Player Preview dependencies",
              "available": resolved,
-             "optional": True, "detail": "npm run setup"},
+             "optional": group != "preview", "detail": "npm run setup"},
         ])
     packages = {name for key in groups for name in GROUPS[key]}
     if tool:
@@ -145,10 +145,12 @@ def diagnose(group: str, tool: str | None = None) -> list[dict]:
             {
                 "name": "completed course build",
                 "available": root is not None and (root / "dist").is_dir(),
-                "detail": "default targetRoot/dist; external build output can be passed with --build-output",
+                "detail": "optional legacy build output; creator screenshot uses the bundled source compiler",
+                "optional": True,
             }
         )
         locations = [
+            Path(os.environ.get("PLAYWRIGHT_BROWSERS_PATH") or Path.home()/".cache/ms-playwright"),
             Path(os.environ.get("LOCALAPPDATA", "")) / "ms-playwright",
             Path.home() / ".cache/ms-playwright",
         ]
@@ -173,6 +175,8 @@ def diagnose(group: str, tool: str | None = None) -> list[dict]:
         checks.append({"name": "FFmpeg", "available": bool(shutil.which("ffmpeg"))})
     if tool and 'ffprobe' in selected['dependencies']:
         checks.append({'name': 'ffprobe', 'available': bool(shutil.which('ffprobe'))})
+    if os.environ.get('CREATOR_RUNTIME_ROOT'):
+        checks.append({'name':'Bundled runtime', 'available':True, 'detail':os.environ['CREATOR_RUNTIME_ROOT']})
     return checks
 
 

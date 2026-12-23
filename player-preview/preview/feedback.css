@@ -1,0 +1,43 @@
+.shuku-ppt-reader .cw-topbar .cw-actions>.fb-toggle,.fb-tools,.fb-card,.fb-list,.fb-backdrop section{
+  background:#fff;border:1px solid #dce3ed;border-radius:10px;color:#233956;
+  font:14px/1.5 Inter,"Microsoft YaHei",sans-serif;
+}
+.shuku-ppt-reader .cw-topbar .cw-actions>.fb-toggle{gap:6px;white-space:nowrap;height:38px}
+.fb-tools,.fb-card header,.fb-card footer,.fb-backdrop header,.fb-pair{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.fb-tools{padding:3px;position:relative;z-index:5;flex-shrink:0}
+.fb-tools button,.fb-card button,.fb-backdrop button,.fb-tools summary{
+  border:0;color:#425672;background:none;display:flex;align-items:center;gap:5px;padding:6px 9px;
+  cursor:pointer;font:inherit;font-size:13px;border-radius:7px;white-space:nowrap
+}
+.fb-tools svg,.fb-card svg,.fb-backdrop button svg{width:16px;height:16px}
+.fb-tools button:hover,.fb-card header button:hover,.fb-tools summary:hover,.fb-backdrop button:hover{background:#f2f5fa}
+.fb-tools button:disabled,.fb-card button:disabled{opacity:.45;cursor:default}
+.cw-app .fb-tools button[aria-pressed=true],.shuku-ppt-reader .cw-topbar .cw-actions>.fb-toggle[aria-pressed=true]{background:#e7effc;color:#225698}
+.fb-tools details{border-left:1px solid #e0e6ef}
+.fb-list,.fb-card{position:absolute;box-shadow:0 8px 26px #1b36542b;padding:12px}
+.fb-list{width:310px;right:0;top:44px;max-height:42vh;overflow:auto}
+.cw-app .fb-list button{width:100%;text-align:left;gap:9px;padding:10px 6px}
+.fb-list button span{overflow:hidden;text-overflow:ellipsis;flex:1}
+.fb-list small,.fb-card small,.fb-pair figcaption{color:#64748b}
+.fb-layer,.cw-app .fb-layer svg.fb-draw,.fb-pair svg{position:absolute;inset:0;width:100%;height:100%}
+.fb-draw{touch-action:none;cursor:crosshair;user-select:none}
+.cw-viewport:fullscreen .fb-layer{display:none}
+.fb-card{width:min(272px,98%);overflow:auto;max-height:98%;padding:10px 14px 13px}
+.fb-card header{font-weight:600}
+.fb-card textarea{box-sizing:border-box;display:block;width:100%;height:76px;font:inherit;resize:none;border-radius:6px;padding:8px;outline-color:#537cba;border:1px solid #d4deec;margin:6px 0 10px}
+.cw-app .fb-layer .fb-card footer button{background:#254e83;color:white;padding:6px 12px}
+.cw-app .fb-layer .fb-pin{position:absolute;transform:translate(-25%,-25%);border-radius:18px;min-width:27px;height:27px;background:#de492c;border:2px solid white;color:white;cursor:pointer;box-shadow:0 2px 6px #1b36542b}
+.fb-error{position:absolute;bottom:5px;left:8px;padding:7px;background:#fff5f2;color:#9b3123}
+.fb-backdrop{position:fixed;inset:0;z-index:1000;background:#10264180;display:grid;place-items:center}
+.fb-backdrop section{width:min(92vw,1660px);max-height:92vh;overflow:auto;padding:20px;box-sizing:border-box}
+.fb-backdrop p{white-space:pre-wrap;overflow-wrap:anywhere}
+.fb-pair{gap:16px;justify-content:center;flex-wrap:wrap}
+.fb-pair figure{margin:0;flex:1;min-width:min(390px,100%);max-width:118vh}
+.fb-pair figure div{position:relative;border:1px solid #dce3ed;border-radius:8px;overflow:hidden}
+.fb-pair img{display:block;width:100%;height:auto}
+.fb-pair figcaption{text-align:center;padding-top:8px}
+@media(max-width:950px){
+  .cw-main .cw-page-heading:has(.fb-tools)>div{display:none}
+  .cw-main .cw-page-heading:has(.fb-tools){justify-content:flex-end}
+  .fb-tools button,.fb-tools summary{padding:5px}
+}

@@ -1,0 +1,66 @@
+name: Build and test Creator runtime
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "bin/**"
+      - "scripts/release/**"
+      - "scripts/checks/**"
+      - "scripts/module/**"
+      - "package*.json"
+      - ".github/workflows/runtime.yml"
+  pull_request:
+    paths:
+      - "bin/**"
+      - "scripts/release/**"
+      - "package*.json"
+jobs:
+  runtime:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: windows-2022, platform: win32-x64}
+          - {runner: macos-15-intel, platform: darwin-x64}
+          - {runner: macos-15, platform: darwin-arm64}
+          - {runner: ubuntu-24.04, platform: linux-x64}
+          - {runner: ubuntu-24.04-arm, platform: linux-arm64}
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Verify runner architecture
+        run: node -e "if(process.platform+'-'+process.arch!==process.argv[1])process.exit(1)" "${{ matrix.platform }}"
+      - run: npm ci --include=optional --no-audit --no-fund
+      - run: npm run build:runtime
+      - name: Install Linux browser system libraries
+        if: runner.os == 'Linux'
+        run: release-build/${{ matrix.platform }}/python/bin/python3 -m playwright install-deps chromium
+      - name: Test the isolated runtime
+        run: npm run test:runtime -- release-build/${{ matrix.platform }}
+      - name: Pack and test installed npm packages
+        run: node scripts/release/test-install.mjs release-build/${{ matrix.platform }}
+      - name: Build and test offline CLI with empty cache
+        shell: bash
+        run: |
+          npm run bundle
+          prefix="$RUNNER_TEMP/creator-offline"
+          npm install --global --offline --ignore-scripts --no-update-notifier --no-audit --no-fund --prefix "$prefix" --cache "$RUNNER_TEMP/creator-cache" release-build/creator-cli-*.tgz
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            "$prefix/creator.cmd" --version
+            modules="$prefix/node_modules"
+          else
+            "$prefix/bin/creator" --version
+            modules="$prefix/lib/node_modules"
+          fi
+          node scripts/release/smoke-runtime.mjs - "$modules/creator-skill/bin/creator.mjs"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: creator-${{ matrix.platform }}
+          path: |
+            release-build/*.tgz
+            release-build/install-test.json
+          if-no-files-found: error
+

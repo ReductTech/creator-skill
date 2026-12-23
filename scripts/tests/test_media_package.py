@@ -27,7 +27,7 @@ def test_real_conversion_updates_literals_data_css_and_bom_without_node(tmp_path
     (root/'data.json').write_text('{ "image": "images/a.png" }', encoding='utf-8')
     (root/'page.css').write_text('/* keep */ .hero{background:url("./assets/images/a.png#one")}', encoding='utf-8')
     before = snapshot(root)
-    execution = subprocess.run([sys.executable, str(Path(__file__).resolve().parents[1]/'module/package_course.py'), str(root)],
+    execution = subprocess.run([sys.executable, str(Path(__file__).resolve().parents[1]/'module/package_course.py'), str(root), '--in-place'],
         env={**os.environ, 'PATH': ''}, capture_output=True, text=True, encoding='utf-8', check=True)
     compact = json.loads(execution.stdout)
     report = json.loads(Path(compact['reportPath']).read_text(encoding='utf-8'))
@@ -148,8 +148,8 @@ def test_comments_are_untouched_but_alias_dynamic_call_is_reported(tmp_path):
     with zipfile.ZipFile(result['output']) as archive:
         code=archive.read('modules/'+root.name+'/Guide.tsx')
         assert b'// images/a.png' in code and b'"images/a.webp"' in code
-    Image.new('RGB', (40,40), 'red').save(root/'assets/images/a.png')
-    (root/'assets/images/a.webp').unlink()
+    assert (root/'assets/images/a.png').is_file()
+    assert not (root/'assets/images/a.webp').exists()
     (root/'Guide.tsx').write_text("import {moduleAssetUrl as asset} from '@shuku/course-runtime/react/assets'; const x=asset(data.path);")
     result=export_source([root])
     assert result['status']=='failed'

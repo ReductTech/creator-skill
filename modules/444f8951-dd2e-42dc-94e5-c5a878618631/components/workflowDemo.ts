@@ -10,7 +10,7 @@ export const workflowStages: { title: string; file: string; turns: WorkflowTurn[
   { title: '设计大纲', file: 'outlines.json', turns: [
     {
       prompt: '我打算制作一套用“曹冲称象”讲解回归与损失的教学 PPT。请参考 intuitive-deep-learning\\creator-skill，结合 modules\\Regression-Loss 开始制作。先给我大纲，不要直接做页面。',
-      activity: ['读取 creator-skill/SKILL.md', '阅读 Regression-Loss/outlines.json', '整理课程结构'],
+      activity: ['运行 cs context', '阅读 Regression-Loss/outlines.json', '整理课程结构'],
       reply: '我已参考创作规范和现有课程。用曹冲称象建立问题，再从投石记录走向预测、误差与损失。先看这版大纲，确认后再逐页制作。',
       artifact: 'outline-first',
     },

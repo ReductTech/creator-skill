@@ -2,12 +2,15 @@
 import {moduleAssetUrl} from './assets.ts';
 import {randomUuid} from './uuid.ts';
 import type {SurveySubmission} from './surveys.ts';
+import type {PresentationValue} from './presentationData.ts';
 export type CourseRequest =
  | {action:'survey.read';key:string}
  | {action:'survey.submit';key:string;submission:SurveySubmission}
  | {action:'compute';endpoint:string;payload:Record<string,unknown>;async?:boolean}
  | {action:'record';name:string;payload:Record<string,unknown>}
  | {action:'status';task:string}
+ | {action:'presentation.save';interactionId:string;value:PresentationValue}
+ | {action:'presentation.submit'}
  | {action:'event';payload:Record<string,unknown>};
 
 export function requestCourse<T=unknown>(request:CourseRequest,signal?:AbortSignal):Promise<T>{
@@ -21,7 +24,7 @@ export function requestCourse<T=unknown>(request:CourseRequest,signal?:AbortSign
   });
  }
  return new Promise((resolve,reject)=>{
-  if(window.parent===window){reject(new Error('此操作需要在术库学习页面中运行。'));return;}
+  if(window.parent===window){reject(new Error('此操作需要在术库播放页面中运行。'));return;}
   if(signal?.aborted){reject(new DOMException('Request aborted','AbortError'));return;}
   const id=randomUuid();
   const cleanup=()=>{clearTimeout(timer);window.removeEventListener('message',receive);signal?.removeEventListener('abort',abort);};
@@ -29,10 +32,10 @@ export function requestCourse<T=unknown>(request:CourseRequest,signal?:AbortSign
   const receive=(event:MessageEvent)=>{
    if(event.source!==window.parent||event.data?.channel!=='shuku-course-v1'||event.data.id!==id)return;
    const {status,body}=event.data;cleanup();
-   if(typeof status!=='number'||status<200||status>=300){reject(new Error(typeof body?.error==='string'?body.error:'课件请求失败。'));return;}
+   if(typeof status!=='number'||status<200||status>=300){reject(new Error(typeof body?.error==='string'?body.error:'演示请求失败。'));return;}
    resolve(body as T);
   };
-  const timer=setTimeout(()=>{cleanup();reject(new Error('课件请求超时。'));},request.action.startsWith('survey.')?30000:1800000);
+ const timer=setTimeout(()=>{cleanup();reject(new Error('演示请求超时。'));},request.action.startsWith('survey.')||request.action.startsWith('presentation.')?30000:1800000);
   window.addEventListener('message',receive);signal?.addEventListener('abort',abort,{once:true});
   window.parent.postMessage({channel:'shuku-course-v1',id,...request},'*');
  });

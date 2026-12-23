@@ -21,7 +21,7 @@ try{
   const selected=registry.styles.find(row=>row.id===(doc.style_id||registry.default_style));
   if(selected)style=path.resolve(root,selected.path);
  }
- const options={noEmit:true,target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,
+ const options={noEmit:true,strictNullChecks:true,target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,
   moduleResolution:ts.ModuleResolutionKind.Bundler,jsx:ts.JsxEmit.ReactJSX,skipLibCheck:true,
   resolveJsonModule:true,allowImportingTsExtensions:true,allowSyntheticDefaultImports:true,esModuleInterop:true,types:[],baseUrl:root,
   paths:{'@shuku/course-style/*':[path.join(style,'*')],

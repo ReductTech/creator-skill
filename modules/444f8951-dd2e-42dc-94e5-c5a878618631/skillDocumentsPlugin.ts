@@ -22,7 +22,7 @@ export function creatorSkillDocuments(): Plugin {
       const documents = markdownFiles(directory).map(file => {
         this.addWatchFile(file);
         return { path: path.relative(directory, file).replaceAll('\\', '/'), content: fs.readFileSync(file, 'utf8') };
-      }).sort((a, b) => a.path === 'SKILL.md' ? -1 : b.path === 'SKILL.md' ? 1 : a.path.localeCompare(b.path));
+      }).sort((a, b) => a.path.localeCompare(b.path));
       return `export default ${JSON.stringify(documents)};`;
     },
     configureServer(server) {

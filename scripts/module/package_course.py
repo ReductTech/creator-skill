@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepare media and references in staging, then check and deliver an ordinary ZIP.
+"""Convert images and references in staging by default, then check and deliver a sibling ZIP.
 
 Automatically runs available Python/Node/build/browser checks in isolated snapshots.
 Missing dependencies use saved one-time installation consent. Never uploads.
@@ -21,8 +21,9 @@ from module.source_inputs import check_evidence_directory, default_output
 from module.source_checks import inspect_collection
 from module.source_prepare import prepare_images
 from module.source_media import prepare_media
+from media.capture_slides import load_actions
 from module.source_archive import write_source_archive
-from module.source_report import start_report, record_stage, finish_report
+from module.source_report import start_report, record_stage, finish_report, preview_verified
 from module.local_validation import capabilities, dependency_gate, node_references, local_checks
 from _common import get_target_root, resolve_module
 from media.prepare_videos import EXTENSIONS as VIDEO_EXTENSIONS
@@ -32,12 +33,15 @@ SKILL_ROOT = Path(__file__).resolve().parents[2]
 
 
 def build_parser():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('directories', nargs='+', type=Path,
                         help='Module, modules directory, project root, or several directories; output is placed beside the modules')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--copy', action='store_true', default=True, help='Convert images in staging (default)')
+    mode.add_argument('--in-place', dest='copy', action='store_false', help='Rewrite source references and delete replaced originals, even if later checks fail')
     parser.add_argument('--ffmpeg', default='ffmpeg', help='FFmpeg executable name or path; only needed for audio/video')
     parser.add_argument('--ffprobe', default='ffprobe', help='ffprobe executable name or path; only needed for audio/video')
-    parser.add_argument('--checks', choices=['auto','basic'], default=os.environ.get('CREATOR_SKILL_CHECK_MODE','auto'), help='auto: run every available check; basic only at explicit user request')
+    parser.add_argument('--checks', choices=['auto','basic','prepare'], default=os.environ.get('CREATOR_SKILL_CHECK_MODE','auto'), help='auto: run every available check; basic only at explicit user request; prepare requires real compiler rendering')
     parser.add_argument('--shuku-root', type=Path, help='Optional local Shuku runtime/build checkout')
     parser.add_argument('--actions', type=Path, help='Authorized course-specific browser actions JSON; otherwise check default states')
     return parser
@@ -60,7 +64,7 @@ def reserve_output(directories):
         lock.unlink(missing_ok=True)
 
 
-def export_source(directories, *, ffmpeg='ffmpeg', ffprobe='ffprobe', checks=None, project=None, shuku=None, actions=None):
+def export_source(directories, *, ffmpeg='ffmpeg', ffprobe='ffprobe', checks=None, project=None, shuku=None, actions=None, copy=True):
     """Reserve unique outputs so simultaneous windows never overwrite each other's reports."""
     project = project or os.environ.get('CREATOR_SKILL_PROJECT_ROOT')
     if project:
@@ -74,10 +78,34 @@ def export_source(directories, *, ffmpeg='ffmpeg', ffprobe='ffprobe', checks=Non
             return finish_report(report,started,'error')
     with reserve_output(directories) as output:
         return _export_source(directories, output, ffmpeg=ffmpeg, ffprobe=ffprobe,
-                              checks=checks or os.environ.get('CREATOR_SKILL_CHECK_MODE','auto'), shuku=shuku, actions=actions)
+                              checks=checks or os.environ.get('CREATOR_SKILL_CHECK_MODE','auto'), shuku=shuku, actions=actions, copy=copy)
 
 
-def _export_source(directories, output, *, ffmpeg, ffprobe, checks, shuku, actions):
+def group_actions(path, files):
+    """Resolve each requested page to exactly one course before touching any media."""
+    plan = load_actions(path)
+    grouped = {}
+    seen = set()
+    for name, file in files.items():
+        if name.count('/') != 2 or not name.endswith('/outlines.json'):
+            continue
+        outline = json.loads(file.read_text(encoding='utf-8-sig'))
+        if not (outline.get('ppt') or {}).get('entry'):
+            continue
+        for page in outline['pages']:
+            slide = page['id']
+            if slide not in plan:
+                continue
+            if slide in seen:
+                raise ValueError(f'--actions 页面 {slide} 匹配多门课，请指定 --module。')
+            seen.add(slide)
+            grouped.setdefault(name.split('/')[1], {})[slide] = plan[slide]
+    if plan.keys() - seen:
+        raise ValueError('--actions 找不到指定的演示页面：' + ', '.join(sorted(plan.keys() - seen)))
+    return grouped
+
+
+def _export_source(directories, output, *, ffmpeg, ffprobe, checks, shuku, actions, copy=True):
     """Pass one inventory through the pipeline; severe errors block the whole request."""
     started = time.monotonic()
     report = start_report(directories, output)
@@ -97,11 +125,18 @@ def _export_source(directories, output, *, ffmpeg, ffprobe, checks, shuku, actio
         if blocked:
             return finish_report(report, started, 'failed')
         report['coverage']['sourceChecks'] = True
+        if actions is not None:
+            stage, stage_started = 'interaction-plan', time.monotonic()
+            report['coverage']['interactions'] = False
+            if checks == 'basic':
+                raise ValueError('--actions 需要浏览器，请改用 creator prepare 或 pack --checks auto。')
+            actions = group_actions(actions, files)
+            record_stage(report, stage, stage_started, 'passed', pageCount=sum(map(len, actions.values())))
         original_outline = next((path for name,path in files.items() if name.endswith('/outlines.json') and name.count('/')==2),None)
         source_shared = next((p for p in [original_outline.parent.parent/'shared' if original_outline else SKILL_ROOT/'shared', SKILL_ROOT/'shared']
                               if (p/'style.json').is_file()),None)
         capability = None
-        if checks == 'auto':
+        if checks in ('auto','prepare'):
             has_media = any(path.suffix.lower() in VIDEO_EXTENSIONS|AUDIO_EXTENSIONS and
                             (path.suffix.lower()!='.ts' or '/assets/' in name) for name,path in files.items())
             buildable = any(json.loads(path.read_text(encoding='utf-8-sig')).get('entry') or json.loads(path.read_text(encoding='utf-8-sig')).get('ppt',{}).get('entry')
@@ -121,7 +156,7 @@ def _export_source(directories, output, *, ffmpeg, ffprobe, checks, shuku, actio
                 registry.write_text(json.dumps(inspection['styleRegistry'], ensure_ascii=False), encoding='utf-8')
                 files['course-styles.json'] = registry
             reference_runner = (lambda f,c,d:node_references(f,c,d,capability)) if capability and capability['available']['typescript'] else None
-            files, report['media'], report['images'] = prepare_media(files, Path(temporary), ffmpeg=ffmpeg, ffprobe=ffprobe, reference_runner=reference_runner, in_place=True)
+            files, report['media'], report['images'] = prepare_media(files, Path(temporary), ffmpeg=ffmpeg, ffprobe=ffprobe, reference_runner=reference_runner, in_place=not copy)
             for item in report['media']['issues']:
                 report['issues']['serious' if item.get('blocking') else 'warnings'].append(item)
             blocked = bool(report['issues']['serious'])
@@ -137,6 +172,20 @@ def _export_source(directories, output, *, ffmpeg, ffprobe, checks, shuku, actio
                 for item in report['localChecks']['issues']:
                     report['issues']['serious' if item.get('blocking') else 'warnings'].append(item)
                 report['coverage'].update(localBuild=report['localChecks']['coverage']['localBuild'], rendering=report['localChecks']['coverage']['rendering'])
+                if actions:
+                    report['coverage']['interactions'] = report['localChecks']['coverage'].get('interactions') is True
+                    if not report['coverage']['interactions'] and not report['issues']['serious']:
+                        report['issues']['serious'].append({
+                            'code':'INTERACTIONS_REQUIRED', 'stage':stage,
+                            'message':'指定的交互未全部通过，不能生成 ZIP。请核对动作、预览环境和页面结果。',
+                            'repair':'查看 localChecks 的交互记录，修复后用原 --actions 文件重试。',
+                        })
+                if checks == 'prepare' and not preview_verified(report):
+                    report['issues']['serious'].append({
+                        'code':'SUBMISSION_PREVIEW_REQUIRED', 'stage':stage,
+                        'message':'官网编译器预览未全部通过，请检查播放器依赖和逐页渲染报告。',
+                        'repair':'creator doctor --group preview',
+                    })
                 blocked = bool(report['issues']['serious'])
                 record_stage(report,stage,stage_started,'failed' if blocked else 'passed')
                 if blocked: return finish_report(report,started,'failed')
@@ -151,7 +200,11 @@ def _export_source(directories, output, *, ffmpeg, ffprobe, checks, shuku, actio
         return finish_report(report, started, 'passed')
     except (ValueError, OSError, RuntimeError, UnicodeError, zipfile.BadZipFile) as error:
         record_stage(report, stage, stage_started, 'failed', message=str(error))
-        report['issues']['serious'].append({'stage': stage, 'reason': str(error)})
+        if stage == 'interaction-plan':
+            report['issues']['serious'].append({'code':'INVALID_ACTIONS', 'stage':stage, 'path':str(actions),
+                'message':str(error), 'repair':'核对 --actions JSON 文件路径、页面 UUID 和动作字段。'})
+        else:
+            report['issues']['serious'].append({'stage': stage, 'reason': str(error)})
         return finish_report(report, started, 'error')
 
 
@@ -159,7 +212,7 @@ def main(argv=None):
     args = build_parser().parse_args(argv)
     try:
         result = export_source(args.directories, ffmpeg=args.ffmpeg, ffprobe=args.ffprobe,
-                               checks=args.checks, shuku=args.shuku_root, actions=args.actions)
+                               checks=args.checks, shuku=args.shuku_root, actions=args.actions, copy=args.copy)
     except (ValueError, OSError) as error:
         started = time.monotonic()
         result = start_report(args.directories, None)

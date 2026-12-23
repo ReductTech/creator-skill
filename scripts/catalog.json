@@ -2,6 +2,16 @@
   "version": 1,
   "tools": [
     {
+      "id": "course.compress",
+      "category": "module",
+      "path": "scripts/media/compress_course.py",
+      "runtime": "python",
+      "description": "检查课程图片、音视频，--apply 生成媒体压缩和引用同步后的独立源码副本",
+      "effects": "默认只读，--apply 写入新目录，不改原件、不覆盖、不上传",
+      "dependencies": ["Pillow", "FFmpeg"],
+      "arguments": []
+    },
+    {
       "id": "extract.pptx",
       "category": "media",
       "path": "scripts/media/extract_pptx.py",
@@ -50,7 +60,7 @@
       "path": "scripts/module/package_course.py",
       "runtime": "python",
       "description": "按环境自动执行媒体准备、原有本地检测、构建与浏览器检查并交付ZIP",
-      "effects": "缺依赖读取一次性安装意愿；处理交付副本，原工程保留；不上传；stdout精简报告",
+      "effects": "默认在副本转换图片和引用。仅 --in-place 会改写原稿并删除被替换的原图，后续失败不回滚。单目录 A 在父目录生成 A.zip 和检查报告，不上传。",
       "dependencies": [],
       "arguments": []
     },
@@ -134,13 +144,11 @@
     {
       "id": "check.skill",
       "category": "maintenance",
-      "path": "scripts/checks/validate_skill.py",
+      "path": "scripts/checks/validate_docs.py",
       "runtime": "python",
-      "description": "Skill 格式、占位符与本地引用检查",
+      "description": "检查 CLI 文档中的本地链接",
       "effects": "只读",
-      "dependencies": [
-        "yaml"
-      ],
+      "dependencies": [],
       "arguments": []
     },
     {

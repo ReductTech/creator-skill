@@ -23,6 +23,11 @@ def record_stage(report, name, started, status, **details):
                             'elapsedSeconds': round(time.monotonic() - started, 3), **details})
 
 
+def preview_verified(report):
+    coverage = report.get('localChecks', {}).get('coverage', {})
+    return all(coverage.get(key) is True for key in ('standaloneRendering', 'rendering', 'localBuild'))
+
+
 def finish_report(report, started, status):
     """Separate upload eligibility from the user's decision to actually upload."""
     serious, warnings = report['issues']['serious'], report['issues']['warnings']
@@ -31,7 +36,7 @@ def finish_report(report, started, status):
             defaults = issue(item.get('code', item.get('kind', 'SOURCE_CHECK_FAILED')),
                 item.get('path', item.get('directory', '')), item.get('message', item.get('reason', '源码检查问题')),
                 '严重错误会阻止出包；提醒需由作者决定修复或继续提交。',
-                '按文件路径核对元数据、入口和引用，修复后重新运行 course.pack。')
+                '按文件路径核对元数据、入口和引用，修复后重新运行 creator pack。')
             group[index] = {**defaults, **item}
     report['passedCheckCount'] = report.get('passedCheckCount', 0) + int(report['coverage']['zipIntegrity'])
     report.update(status=status, elapsedSeconds=round(time.monotonic() - started, 3),
@@ -39,6 +44,7 @@ def finish_report(report, started, status):
                   warnings=warnings,
                   uploadEligible=bool(report['outputCreated'] and not serious and report['coverage']['zipIntegrity']),
                   uploadAuthorized=False, requiresUserConfirmation=False)
+    report['submissionReady'] = status == 'passed' and report['uploadEligible'] and preview_verified(report)
     if status in {'needs-input','needs-setup'}:
         setup = report['dependencySetup']
         report['agentNextAction'] = setup['nextAction']
@@ -48,7 +54,7 @@ def finish_report(report, started, status):
     elif serious:
         report['agentNextAction'] = 'repair-and-repack'
         report['userOptions'] = []
-        report['userPrompt'] = '按文件、行号和转换映射修复已授权范围内的问题，再运行 course.pack；仅在取舍不明或缺少条件时询问用户。'
+        report['userPrompt'] = '按文件、行号和转换映射修复已授权范围内的问题，再运行 creator pack；仅在取舍不明或缺少条件时询问用户。'
     elif warnings:
         report['agentNextAction'] = 'review-warnings-and-repair-as-authorized'
         report['userOptions'] = []
@@ -76,6 +82,7 @@ def finish_report(report, started, status):
     readable = Path(report['output']).with_suffix('.report.md')
     lines = [f"通过 {report['passedCheckCount']} 项；警告 {len(warnings)} 项；严重错误 {len(serious)} 项。",
              '', '统计范围：逐文件位置检查、逐课件元数据检查，以及最终包完整性检查；不是服务器检查通过数。',
+             '', '本地提交准备就绪' if report['submissionReady'] else '尚未确认本地提交就绪',
              '', report['userPrompt']]
     for label, items in [('严重错误', serious), ('警告', warnings)]:
         for item in items:
@@ -98,7 +105,7 @@ def agent_summary(report, limit=20):
                 for item in report['issues'][severity]]
     compact = {key: report.get(key) for key in (
         'status', 'output', 'outputCreated', 'summary', 'reportPath', 'readableReportPath',
-        'coverage', 'serverPending', 'agentNextAction', 'uploadEligible',
+        'coverage', 'serverPending', 'agentNextAction', 'uploadEligible', 'submissionReady',
         'seriousErrorCount', 'warningCount', 'reportWriteWarning', 'readableReportWriteWarning')}
     compact['issues'] = [{k: item[k] for k in ('severity', 'code', 'path', 'line', 'message',
                           'source', 'target', 'expression', 'repair') if k in item}

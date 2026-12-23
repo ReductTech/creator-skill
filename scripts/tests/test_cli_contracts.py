@@ -116,15 +116,13 @@ console.log('imported');
 
 
 def test_validation_results_distinguish_failed_check_from_execution_error(tmp_path):
-    skill = tmp_path / "SKILL.md"
-    skill.write_text(
-        "---\nname: sample\ndescription: A sample skill\n---\n", encoding="utf-8"
-    )
-    passed = execute("validate_skill.py", tmp_path)
+    guide = tmp_path / "guide.md"
+    guide.write_text("# CLI guide", encoding="utf-8")
+    passed = execute("validate_docs.py", tmp_path)
     assert passed.returncode == 0
     assert json.loads(passed.stdout)["status"] == "passed"
-    skill.write_text("invalid frontmatter", encoding="utf-8")
-    failed = execute("validate_skill.py", tmp_path)
+    guide.write_text("[missing](missing.md)", encoding="utf-8")
+    failed = execute("validate_docs.py", tmp_path)
     assert failed.returncode == 1
     assert json.loads(failed.stdout)["status"] == "failed"
     error = execute(
@@ -204,4 +202,4 @@ def test_preview_doctor_probes_node_without_a_target(tmp_path, monkeypatch):
     result = {item["name"]: item for item in doctor.diagnose("preview")}
     assert not result["Node.js >= 24"]["available"]
     assert result["npm"]["available"]
-    assert result["Player Preview dependencies"]["optional"]
+    assert not result["Player Preview dependencies"]["optional"]

@@ -1,0 +1,37 @@
+# Preserve exact compiler bytes checked by provenance.json on every OS.
+player-preview/platform/** text eol=lf
+player-preview/platform/**/*.woff2 -text
+player-preview/platform/**/*.wasm -text
+player-preview/platform/local-compiler/*.ts text eol=crlf
+player-preview/platform/local-compiler/*.tsx text eol=crlf
+player-preview/platform/local-compiler/*.css text eol=crlf
+player-preview/platform/local-compiler/*.js text eol=crlf
+player-preview/platform/local-compiler/*.json text eol=crlf
+player-preview/platform/local-compiler/*.svg text eol=crlf
+player-preview/platform/local-compiler/profile.json text eol=lf
+player-preview/platform/local-compiler/be6061a80fe44965402fb5fcfc9f33d07a28f3529b770c4540aad3cb2ac39f5c.css text eol=lf
+player-preview/platform/local-compiler/0d0d6d95ae4f252f6b9ffe64933e499fa5625d66e6998bdcd63980847ea4a72f.css text eol=lf
+player-preview/platform/local-compiler/*.mts text eol=crlf
+player-preview/platform/local-compiler/*.mjs text eol=crlf
+player-preview/platform/local-compiler/e92ddef111ba42e92d316979c732311757093688ea1810591cb7aa2858eba7a7.js text eol=lf
+player-preview/platform/local-compiler/6aae0562e4e84b5213de357c8b3513bbd2614fb953f886398bf3c65b3879098e.js text eol=lf
+player-preview/platform/local-compiler/117d2306a084f6e1eed09b0e819089c00243676b8253e448f03857cd881cab54.ts text eol=lf
+player-preview/platform/local-compiler/37ff04fa3e3f628e4d59ad95d4dd63c63efb6bbfa13be86df743f7aa0379ba53.ts text eol=lf
+player-preview/platform/local-compiler/382df1f3b9fdb6367e1eb713cca770a16381476994e4ef18df5cf9f54ef15216.js text eol=lf
+player-preview/platform/local-compiler/46e52aa6eafe21fcd5dd9827ee1333b22734c6af4b899b00fb6b2f8cfbc33df3.js text eol=lf
+player-preview/platform/local-compiler/4d2c13cd6314127ab547f3be0d528c7bcbbb8b8430f292e4b9f0ec096afe2f30.css text eol=lf
+player-preview/platform/local-compiler/650b0be128aacbb62fdc460a41f2824e44bbc1814920f03ce587af5d898658c0.ts text eol=lf
+player-preview/platform/local-compiler/7181a6911e0acda6636a6a6900631c821f9ad0929547f4e75cfd3c1ddbff12d8.ts text eol=lf
+player-preview/platform/local-compiler/76224f768ef84a470aa2d444a41a532cfcd0342b349d9e006ca85e0a5e6aac22.ts text eol=lf
+player-preview/platform/local-compiler/7ca15c8ebb3eda9548b8a62a404968d0aecdd0c10780c7e2d548a2d77cdce78f.css -text
+player-preview/platform/local-compiler/7db1248c843d76641870767279b4438c5177d99291abc49828c8f7e6004dad3b.tsx text eol=lf
+player-preview/platform/local-compiler/7fc2474f1dcb2d572df21be82793ddadd6df915d304722f54640a26f30464b26.svg text eol=lf
+player-preview/platform/local-compiler/8923739c8c1b4a02dd9c8cf66da5c2a448235cb5e49e439dd7bbba944ba4fbe1.js text eol=lf
+player-preview/platform/local-compiler/8c4a386e33bc5e86c7b4a6f01cfef6d1c8c1c47f1379ef5ec35750005c1f522b.ts text eol=lf
+player-preview/platform/local-compiler/8e848c27fa9eea12d93ab2a14dd32711190409e303c465082641c48902fbb824.ts text eol=lf
+player-preview/platform/local-compiler/9d19a00501fc21d209d0d2bcfa41a236fafb9b253ebdc7c7471ea76c5b6033c3.ts text eol=lf
+player-preview/platform/local-compiler/bc37da209742518ec7e174ebc1e846dd550f9a4d842c0c77b7e9c6822e2f5dee.css text eol=lf
+player-preview/platform/local-compiler/bf4a223524e40b77c304bec67e1222cf551f14880cf42c69dc046558e11c07b1.js text eol=lf
+player-preview/platform/local-compiler/c4429137c162b7e9edef33c465ee5322860d602a8ce5623fca4dad5b518aa479.ts text eol=lf
+player-preview/platform/local-compiler/caceff43725301adb28f62612bd7a1341dfd689b3ebb4213d0babfe8581da1ba.ts text eol=lf
+player-preview/platform/local-compiler/e2a6f6a3c786009b029dcb0ae24a1a67ce7e059067b299f0ad1590c9cfc54826.tsx text eol=lf

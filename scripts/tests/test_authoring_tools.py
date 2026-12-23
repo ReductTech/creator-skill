@@ -6,7 +6,7 @@ from types import SimpleNamespace
 import pytest
 
 from checks.validate_module import validate_modules
-from checks.validate_skill import validate_skill
+from checks.validate_docs import validate_docs
 
 TOOLS = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("oss_uploader", TOOLS / "media/upload-assets-oss.py")
@@ -86,23 +86,20 @@ def test_module_local_assets_are_allowed_but_wrong_asset_id_is_rejected(tmp_path
     assert any("assetId must" in error for error in errors)
 
 
-def test_skill_rejects_empty_description_and_broken_reference(tmp_path):
-    path = tmp_path / "SKILL.md"
-    path.write_text('---\nname: example\ndescription: ""\n---\n')
-    assert not validate_skill(tmp_path)[0]
-    path.write_text('---\nname: example\ndescription: Does something\n---\n[missing](missing.md)\n')
-    assert not validate_skill(tmp_path)[0]
+def test_docs_require_a_directory_with_markdown(tmp_path):
+    assert not validate_docs(tmp_path / "missing")[0]
+    assert not validate_docs(tmp_path)[0]
 
 
-def test_skill_checks_source_docs_without_scanning_installed_dependencies(tmp_path):
-    (tmp_path / 'SKILL.md').write_text('---\nname: example\ndescription: Does something\n---\n')
+def test_docs_skip_installed_dependencies(tmp_path):
+    (tmp_path / "README.md").write_text("CLI")
     dependency = tmp_path / 'player-preview/node_modules/package/README.md'
     dependency.parent.mkdir(parents=True)
     dependency.write_text('[upstream file](not-shipped.json)')
-    assert validate_skill(tmp_path)[0]
+    assert validate_docs(tmp_path)[0]
     source = tmp_path / 'player-preview/README.md'
     source.write_text('[missing source](missing.md)')
-    assert not validate_skill(tmp_path)[0]
+    assert not validate_docs(tmp_path)[0]
 
 
 def test_upload_reuses_verified_content_and_forbids_overwrite(tmp_path):

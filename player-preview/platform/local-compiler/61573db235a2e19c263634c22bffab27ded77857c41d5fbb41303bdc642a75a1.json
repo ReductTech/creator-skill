@@ -1,0 +1,116 @@
+[
+  {
+    "kind": "purpose",
+    "code": "work",
+    "name": "工作汇报",
+    "sort_order": 0
+  },
+  {
+    "kind": "purpose",
+    "code": "teaching",
+    "name": "教学演示",
+    "sort_order": 1
+  },
+  {
+    "kind": "purpose",
+    "code": "sharing",
+    "name": "主题分享",
+    "sort_order": 2
+  },
+  {
+    "kind": "purpose",
+    "code": "product",
+    "name": "产品介绍",
+    "sort_order": 3
+  },
+  {
+    "kind": "purpose",
+    "code": "company",
+    "name": "企业宣传",
+    "sort_order": 4
+  },
+  {
+    "kind": "purpose",
+    "code": "pitch",
+    "name": "商业路演",
+    "sort_order": 5
+  },
+  {
+    "kind": "purpose",
+    "code": "proposal",
+    "name": "方案策划",
+    "sort_order": 6
+  },
+  {
+    "kind": "purpose",
+    "code": "training",
+    "name": "培训讲解",
+    "sort_order": 7
+  },
+  {
+    "kind": "purpose",
+    "code": "research",
+    "name": "研究报告",
+    "sort_order": 8
+  },
+  {
+    "kind": "purpose",
+    "code": "profile",
+    "name": "个人展示",
+    "sort_order": 9
+  },
+  {
+    "kind": "purpose",
+    "code": "celebration",
+    "name": "活动庆典",
+    "sort_order": 10
+  },
+  {
+    "kind": "purpose",
+    "code": "creative",
+    "name": "创意展示",
+    "sort_order": 11
+  },
+  {
+    "kind": "purpose",
+    "code": "paper",
+    "name": "论文分享",
+    "sort_order": 12
+  },
+  {
+    "kind": "purpose",
+    "code": "meeting",
+    "name": "组会报告",
+    "sort_order": 13
+  },
+  {
+    "kind": "purpose",
+    "code": "defense",
+    "name": "答辩汇报",
+    "sort_order": 14
+  },
+  {
+    "kind": "purpose",
+    "code": "popular-science",
+    "name": "趣味科普",
+    "sort_order": 15
+  },
+  {
+    "kind": "purpose",
+    "code": "template",
+    "name": "模板",
+    "sort_order": 16
+  },
+  {
+    "kind": "badge",
+    "code": "official",
+    "name": "官方作品",
+    "sort_order": 0
+  },
+  {
+    "kind": "badge",
+    "code": "featured",
+    "name": "编辑推荐",
+    "sort_order": 1
+  }
+]

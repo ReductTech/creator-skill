@@ -2,9 +2,33 @@ import {randomUUID} from 'node:crypto';
 import {cp, mkdir, readFile, readdir, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {parseArgs} from 'node:util';
+import {applyOutline} from '../bin/outline.mjs';
+import {policyFor} from '../bin/modes.mjs';
 
-const [requested, ...extra] = process.argv.slice(2);
-if (!requested || extra.length) throw new Error('用法：npm run new -- <新工程目录>');
+const cli=process.env.CREATOR_CLI_NAME==='cs'?'cs':'creator';
+const start=cli==='cs'?'cs context':'creator agent';
+const usage = cli+' init <新目录> [--blank | --outline 文件或-] [--mode draft|standard|advanced]';
+let requested, blank, mode, input;
+try {
+  const {values, positionals} = parseArgs({
+    allowPositionals: true,
+    options: {outline:{type:'string'},mode: {type:'string'}, blank: {type: 'boolean'}, help: {type: 'boolean', short: 'h'}},
+  });
+  if (values.help) {
+    console.log(usage + '\n默认创建两页交互示例，--blank 创建空白工程。默认 standard，运行 '+cli+' mode list 查看区别。');
+    process.exit(0);
+  }
+  if (positionals.length !== 1 || !positionals[0].trim()) throw Error('请指定一个新目录');
+  [requested] = positionals;
+  input=values.outline;
+  if(input==='' || (values.blank && input!==undefined))throw Error('请选择 --blank 或 --outline 文件。');
+  blank = values.blank || input!==undefined;
+  mode = policyFor(values.mode).mode;
+} catch (error) {
+  console.error(JSON.stringify({ok:false, error:error.message, usage}));
+  process.exit(2);
+}
 const project = path.resolve(requested);
 const starter = fileURLToPath(new URL('../starter/', import.meta.url));
 const starters = await readdir(path.join(starter, 'modules'), {withFileTypes: true});
@@ -17,15 +41,31 @@ outline.moduleIdentity.id = id;
 outline.path = '/modules/' + id;
 for (const page of outline.pages) page.id = randomUUID();
 
-await mkdir(path.dirname(project), {recursive: true});
+if (blank) {
+  outline.title = '未命名演示';
+  outline.description = '';
+  outline.pages = [];
+  outline.ppt.entry = 'Presentation.tsx';
+}
 try {
+  if(input)applyOutline(outline,input);
+  await mkdir(path.dirname(project), {recursive: true});
   await mkdir(project);
 } catch (error) {
-  if (error.code === 'EEXIST') throw new Error('请选择一个尚未创建的工程目录：' + project, {cause: error});
-  throw error;
+  const message=error.code==='EEXIST'?'目录已存在，接续请运行 '+start+' --project '+JSON.stringify(requested):error.message;
+  console.error(JSON.stringify({ok:false,error:message,usage}));
+  process.exit(2);
 }
 const modulePath = path.join(project, 'modules', id);
-await cp(source, modulePath, {recursive: true});
+if (blank) {
+  await mkdir(path.join(modulePath, 'pages'), {recursive: true});
+} else {
+  await cp(source, modulePath, {recursive: true});
+}
 await cp(new URL('../shared/', import.meta.url), path.join(project, 'modules', 'shared'), {recursive: true});
 await writeFile(path.join(modulePath, 'outlines.json'), JSON.stringify(outline, null, 2) + '\n');
-console.log(JSON.stringify({project, modulePath, module: id}));
+await mkdir(path.join(project,'.creator'));
+await writeFile(path.join(project,'.creator',id+'.json'), JSON.stringify({mode,pages:{}}, null, 2) + '\n');
+const target=JSON.stringify(requested.replaceAll('\\','/'));
+console.log(JSON.stringify({project,modulePath,module:id,mode,pages:outline.pages.length,
+  nextCommand:start+' --project '+target,...(!blank?{preview:cli+' preview '+target+' --page 2'}:{})}));

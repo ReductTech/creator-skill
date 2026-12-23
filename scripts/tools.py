@@ -64,7 +64,7 @@ def main(argv=None):
         if project:
             environment['CREATOR_SKILL_PROJECT_ROOT'] = str(get_target_root(project))
         help_only = any(arg in {'--help', '-h'} for arg in argv[1:])
-        explicit_paths = key in {'check.source-editing', 'course.pack', 'course.discover', 'course.inspect', 'course.images', 'course.videos', 'course.audio'}
+        explicit_paths = key in {'check.source-editing', 'course.pack', 'course.discover', 'course.inspect', 'course.compress', 'course.images', 'course.videos', 'course.audio'}
         independent = {'check.skill', 'scratchpad.clean', 'environment.doctor', 'dependencies.policy', 'dependencies.install'}
         if project:
             root = Path(project)
@@ -111,6 +111,8 @@ def main(argv=None):
                     raise ValueError('Target overrides must match the selected project')
             if key == 'course.pack' and bound_module:
                 environment['CREATOR_SKILL_PACK_MODULE'] = bound_module
+                if argv[1:2] == ['.']:
+                    command[2] = str(scope_root)
             module_tools = {'check.module', 'check.outlines', 'check.course', 'check.styles', 'check.asset-imports', 'check.source-editing',
                             'capture.slides', 'capture.thumbnails', 'capture.inspect', 'assets.rewrite', 'analyze.pages', 'assets.upload'}
             if bound_module and key in module_tools:

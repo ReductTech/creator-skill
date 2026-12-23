@@ -11,6 +11,8 @@ export interface PlayerProps {
  notes?:string;
  slide:ReactNode;
  narration?:ReactNode;
+ /** Optional timeline controls. Omitted for normal presentations. */
+ playbackControls?:ReactNode;
  subtitle?:string;
  error?:string;
  download?:string;

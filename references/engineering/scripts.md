@@ -1,6 +1,6 @@
 # 工具脚本规范
 
-`course.pack`、`course.discover`、`course.inspect`、`course.images`、`course.videos`、`course.audio` 无上下文时接收明确路径，相对路径按调用目录解析；使用 `--project` 时相对路径以指定工程为基准。打包入口只编排独立的发现、源码检查、媒体准备、Python引用迁移与归档组件，默认调度所有可用本地检测、构建与浏览器检查，缺依赖遵循保存的一次性安装意愿。`scratchpad.clean` 按用户指定的绝对路径清理，可不配置工程；相对路径仍按 `targetRoot` 解析。其他工程工具通过 `tools.py --project "<工程目录>" <工具>` 指定工程。Python 使用 `_common.get_target_root()`／`project_path()`，Node 使用 `common/_target_root.mjs` 的 `getTargetRoot()`；相对工程路径以指定工程为基准，不使用当前工作目录、脚本父目录层数或旧环境变量推算。Skill 自己的文档、模板、检查器和浏览器启动文件按脚本自身位置读取。旧的 `--root`／`--repository` 参数只能确认同一目标，不能覆盖配置。
+`creator pack`、`creator discover`、`creator check`、`creator course images`、`creator compress videos`、`creator compress audio` 无上下文时接收明确路径，相对路径按调用目录解析；使用 `--project` 时相对路径以指定工程为基准。打包入口只编排独立的发现、源码检查、媒体准备、Python引用迁移与归档组件，默认调度所有可用本地检测、构建与浏览器检查，缺依赖遵循保存的一次性安装意愿。`creator clean` 按用户指定的绝对路径清理，可不配置工程；相对路径仍按 `targetRoot` 解析。其他工程工具通过 `creator tools run <工具ID> --project "<工程目录>"` 指定工程。Python 使用 `_common.get_target_root()`／`project_path()`，Node 使用 `common/_target_root.mjs` 的 `getTargetRoot()`；相对工程路径以指定工程为基准，不使用当前工作目录、脚本父目录层数或旧环境变量推算。Skill 自己的文档、模板、检查器和浏览器启动文件按脚本自身位置读取。旧的 `--root`／`--repository` 参数只能确认同一目标，不能覆盖配置。
 
 用于维护 `scripts/` 中供智能体调用的工具。按用途分为 `module/`、`checks/`、`media/`、`analysis/`、`common/`、`tests/`，模板单独放在 `templates/`，不再增加更深层级。统一入口、清单与依赖文件保留在根目录；测试和内部辅助文件不强套命令行模板。
 
@@ -25,7 +25,7 @@
 ## 输出与退出码
 
 - 正常执行向 stdout 输出一份 JSON，包含 `status` 和工具自身的结果字段；产出文件使用可定位的路径。
-- 进度与诊断写入 stderr。帮助及 `tools.py list` 继续使用便于阅读的文本。
+- 进度与诊断写入 stderr。`creator tools list` 输出 JSON，工具帮助保留文本。
 - 状态可区分 `ok`、`passed`、`failed`、`error`，以及创建工具的 `created`、`unchanged`、`would-create` 或 `dry-run`。
 - `0`：执行成功、检查通过或无需修改；`1`：检查已完成但未通过；`2`：参数、依赖、输入或执行错误。参数解析失败由原生命令行解析器输出帮助与错误，不额外包装。
 - Python 共用 `common/_common.py` 的输出函数，Node 共用 `common/_cli.mjs`；不增加装饰器、注册框架或通用结果模型。
@@ -39,7 +39,7 @@
 
 `catalog.json` 只维护工具索引、运行环境、依赖、执行效果和别名所需的固定参数，不再重复维护完整参数用法。通用调用方式见[工具索引](../tools.md)。
 
-页面几何与渲染字数逻辑共用 `common/_page_checks.js`，由 `capture.slides` 和 `check.bounds` 在浏览器中执行；交互继续复用截图动作格式，不增加评分框架。源码统计保持近似口径，与实际状态统计分开标记。
+页面几何与渲染字数逻辑共用 `common/_page_checks.js`，由 `creator capture slides` 和 `creator check bounds` 在浏览器中执行；交互继续复用截图动作格式，不增加评分框架。源码统计保持近似口径，与实际状态统计分开标记。
 
 ## 作者工具与平台工具边界
 

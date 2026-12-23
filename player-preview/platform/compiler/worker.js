@@ -17375,6 +17375,8 @@ ${file}:${line}:${column}: ERROR: ${pluginText}${e.text}`;
   var NESTED_AT_RULES = /* @__PURE__ */ new Set(["media", "supports", "container", "layer", "document"]);
   var PAGE_ID_PATTERN = /^[A-Za-z0-9_-]{1,100}$/;
   var ROOT_SELECTOR_PREFIX = /^(?:html\s+body|html|body|:root)(?=$|[\s>+~.:#\[])/i;
+  var GENERATED_SCOPE = /^(?:\s*:where\(\[data-shuku-page="([A-Za-z0-9_-]{1,100})"\], \[id="\1"\]\))+/;
+  var PAGE_PLACEHOLDER = /^\s*\[data-shuku-page\s*=\s*(["']?)__PAGE_ID__\1\s*\]/;
   function scanComment(css, index) {
     const end = css.indexOf("*/", index + 2);
     return end < 0 ? css.length : end + 2;
@@ -17452,6 +17454,8 @@ ${file}:${line}:${column}: ERROR: ${pluginText}${e.text}`;
     const { prefix, body } = stripLeadingComments(selector.slice(0, selector.length - trailing.length));
     const trimmed = body.trimEnd();
     const tailSpace = body.slice(trimmed.length) + trailing;
+    const suffix = trimmed.replace(GENERATED_SCOPE, "").replace(PAGE_PLACEHOLDER, "");
+    if (suffix !== trimmed) return prefix + scope + suffix + tailSpace;
     if (!trimmed || trimmed.includes(`[data-shuku-page="${pageId}"]`)) return selector;
     const scoped = ROOT_SELECTOR_PREFIX.test(trimmed) ? trimmed.replace(ROOT_SELECTOR_PREFIX, scope) : `${scope} ${trimmed}`;
     return `${prefix}${scoped}${tailSpace}`;
@@ -17690,9 +17694,9 @@ ${file}:${line}:${column}: ERROR: ${pluginText}${e.text}`;
         } else if (value.startsWith("@shuku/course-runtime/")) value = "/packages/course-runtime/" + value.slice("@shuku/course-runtime/".length);
         else if (args.kind === "url-token" && !/^[a-z]+:/i.test(value)) value = resolvePath(args.importer.slice(0, args.importer.lastIndexOf("/") + 1) + value);
         else if (value.startsWith(".") || value.startsWith("/")) value = resolvePath((value.startsWith("/") ? "" : args.importer.slice(0, args.importer.lastIndexOf("/") + 1)) + value);
-        else throw Error("Dependency is outside shuku-react-v1: " + value.slice(0, 100));
+        else throw Error("Dependency is outside shuku-react-v1: " + args.path);
         for (const suffix of ["", ".ts", ".tsx", ".js", ".jsx", ".json", "/index.ts", "/index.tsx", "/index.js"]) if (exists(value + suffix)) return { path: value + suffix, namespace: assetURL ? "asset-url" : "source" };
-        throw Error("Source file not found: " + value.slice(0, 200));
+        throw Error("Source file not found: " + args.path);
       });
       build.onLoad({ filter: /.*/, namespace: "virtual" }, (args) => ({ contents: virtual[args.path], loader: "tsx" }));
       build.onLoad({ filter: /.*/, namespace: "dependency" }, (args) => ({ contents: `const d=globalThis.__SHUKU_LOCAL_DEPENDENCIES__[${JSON.stringify(args.path)}];export default d.default??d;${profile.exports[args.path].map((name) => `export const ${name}=d[${JSON.stringify(name)}];`).join("")}`, loader: "js" }));
@@ -17709,7 +17713,11 @@ ${file}:${line}:${column}: ERROR: ${pluginText}${e.text}`;
           if (ext === "css") {
             source = source.replace(/@import\s+['"]tailwindcss['"];?/g, "");
             const pageCss = /\/pages\/([A-Za-z0-9_-]+)\/page\.css$/.exec(args.path);
-            if (pageCss) source = scopePageCss(source, pageCss[1]);
+            if (pageCss) {
+              const owners = outline.pages?.filter(({ id }) => id === pageCss[1] || outline.pageSources?.[id]?.includes(pageCss[1]));
+              const owner = owners?.length === 1 ? owners[0] : outline.pages?.length === 1 ? outline.pages[0] : void 0;
+              if (owner) source = scopePageCss(source, owner.id);
+            }
           }
           if (args.path.startsWith("/packages/") || args.path.startsWith("/tooling/")) {
             source = source.replaceAll("new URLSearchParams(location.search)", "new URLSearchParams((globalThis as any).__SHUKU_LOCAL_SEARCH__||location.search)");
@@ -17763,8 +17771,19 @@ ${file}:${line}:${column}: ERROR: ${pluginText}${e.text}`;
       }
       self.postMessage({ id, revision: workspace.revision, profile: profile.id, code: result.outputFiles?.find((f) => f.path.endsWith(".js"))?.text, css: result.outputFiles?.find((f) => f.path.endsWith(".css"))?.text || "", mode: course.mode, root: course.root });
     } catch (error) {
-      const diagnostics = error.errors;
-      self.postMessage({ id, revision: workspace.revision, error: diagnostics?.slice(0, 8).map((e) => ({ text: e.text.slice(0, 300), file: e.location?.file.slice(0, 200), line: e.location?.line, column: e.location?.column })) || [{ text: "\u6F14\u793A\u4E0D\u7B26\u5408 shuku-react-v1 \u7F16\u8BD1\u89C4\u8303\uFF0C\u8BF7\u68C0\u67E5\u5165\u53E3\u548C\u4F9D\u8D56\u3002" }] });
+      const diagnostics = error?.errors;
+      const delivery = id === "delivery";
+      const visible = delivery ? diagnostics : diagnostics?.slice(0, 8);
+      const note = ({ text, location: location2 }) => ({
+        text: delivery ? text : text.slice(0, 300),
+        file: delivery ? location2?.file : location2?.file.slice(0, 200),
+        line: location2?.line,
+        column: location2?.column
+      });
+      self.postMessage({ id, revision: workspace.revision, error: visible?.length ? visible.map((e) => ({
+        ...note(e),
+        notes: delivery ? e.notes.map(note) : void 0
+      })) : [{ text: delivery ? "\u6D4F\u89C8\u5668\u672A\u80FD\u5B8C\u6210\u7F16\u8BD1\uFF0C\u6784\u5EFA\u5668\u672A\u8FD4\u56DE\u5177\u4F53\u539F\u56E0\u3002" : "\u6F14\u793A\u4E0D\u7B26\u5408 shuku-react-v1 \u7F16\u8BD1\u89C4\u8303\uFF0C\u8BF7\u68C0\u67E5\u5165\u53E3\u548C\u4F9D\u8D56\u3002" }] });
     }
   }
 })();

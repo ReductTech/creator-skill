@@ -167,7 +167,7 @@ def main(argv: list[str] | None = None) -> int:
             "unverified": ["Dynamic resource expressions", "Rendered layout and interactions", "Whether an issue predates this change"],
             "profile": "shuku-course-preflight",
             "notes": "Outline-only drafts are validated as metadata and do not become buildable or published courses.",
-            "limitations": "Static preflight only; use course.pack with the selected Shuku for platform admission/build, and inspect rendering separately.",
+            "limitations": "Static preflight only; use creator pack with the selected Shuku for platform admission/build, and inspect rendering separately.",
         },
         status="failed" if errors else "passed",
     )

@@ -13,6 +13,7 @@ export interface LessonFooterLink {
 }
 
 export interface LessonFooterProps {
+  pageKey: string;
   title: ReactNode;
   description?: ReactNode;
   eyebrow?: ReactNode;
@@ -30,6 +31,7 @@ export interface LessonFooterProps {
  * lesson does not end as a second catalogue page.
  */
 export function LessonFooter({
+  pageKey,
   title,
   description,
   eyebrow = '本节完成',
@@ -60,7 +62,7 @@ export function LessonFooter({
       )}
       <div className="edu-lesson-footer-meta">
         <LessonDevelopers githubIds={developerIds} />
-        <PageRating />
+        <PageRating key={pageKey} pageKey={pageKey} />
       </div>
     </footer>
   );

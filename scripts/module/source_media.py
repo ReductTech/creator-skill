@@ -19,7 +19,7 @@ def prepare_media(files, directory, *, ffmpeg='ffmpeg', ffprobe='ffprobe', refer
 
     def problem(name, code, error, **details):
         issues.append({'code': code, 'path': name, 'message': str(error), 'blocking': True,
-                       'repair': '检查原始素材及依赖，按本项信息修复后重新运行 course.pack。', **details})
+                       'repair': '检查原始素材及依赖，按本项信息修复后重新运行 creator pack。', **details})
 
     def destination(name, target_name):
         if target_name != name and target_name.casefold() in reserved_names:

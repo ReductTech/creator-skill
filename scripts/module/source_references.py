@@ -35,7 +35,7 @@ def rewrite_references(files, changes, directory):
 
     def problem(name, line, code, message, **details):
         issues.append({'code': code, 'path': name, 'line': line, 'message': message,
-                       'repair': '在作者源码中使用原工程实际存在的完整输入路径或固定路径列表，再运行 course.pack；工具会自动迁移到成品路径。', **details})
+                       'repair': '在作者源码中使用原工程实际存在的完整输入路径或固定路径列表，再运行 creator pack；工具会自动迁移到成品路径。', **details})
 
     def replacement(name, value, line, *, helper=False):
         if not isinstance(value, str) or len(value) > 2048 or re.match(r'^(?:[\w+.-]+:|//|#)', value):
