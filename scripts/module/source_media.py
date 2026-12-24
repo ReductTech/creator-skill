@@ -16,6 +16,8 @@ def prepare_media(files, directory, *, ffmpeg='ffmpeg', ffprobe='ffprobe', refer
     counts = Counter()
     images = {'status': 'passed', 'counts': {}, 'converted': 0, 'conversions': [], 'issues': []}
     reserved_names = {name.casefold() for name in files}
+    live_prefixes = tuple(name[:-len('live.json')] for name in files
+                          if name.startswith('modules/') and name.count('/') == 2 and name.endswith('/live.json'))
 
     def problem(name, code, error, **details):
         issues.append({'code': code, 'path': name, 'message': str(error), 'blocking': True,
@@ -101,6 +103,11 @@ def prepare_media(files, directory, *, ffmpeg='ffmpeg', ffprobe='ffprobe', refer
                 if not encoder or not prober:
                     raise RuntimeError('音视频需要 FFmpeg 和 ffprobe；请安装或使用 --ffmpeg / --ffprobe 指定路径，无需 Node。')
                 document = video.probe(prober, source)
+                if kind == 'audio' and name.startswith(live_prefixes):
+                    # Live timestamps refer to the original samples. Preserve codec delay and file paths.
+                    audio.settings(document)
+                    counts['preserved'] += 1
+                    continue
                 if kind == 'video':
                     target_name = name if suffix == '.mp4' else name+'.720p.mp4'
                     target = destination(name, target_name)

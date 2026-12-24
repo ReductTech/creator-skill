@@ -4,12 +4,13 @@ from pathlib import Path
 
 from common.submission_policy import outside_assets_violation, issue
 from module.source_inputs import source_paths, linked
+from module.course_manifest import read_course
 
 DEFAULT_STYLE = '76018445-20ab-4dd9-9543-385d177eb159'
 
 
 def custom_style(module, *, warnings=None, exclusions=None):
-    outline = json.loads((module/'outlines.json').read_text(encoding='utf-8-sig'))
+    outline = read_course(module)
     catalog_path = next((root/'course-styles.json' for root in (module.parent, module.parent.parent)
                          if (root/'course-styles.json').is_file()), None)
     catalog = json.loads(catalog_path.read_text(encoding='utf-8-sig')) if catalog_path else {}

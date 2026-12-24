@@ -5,11 +5,11 @@ import './feedback.css';
 
 type Tool='rect'|'arrow';
 type Point={x:number;y:number};
-type Mark=Point & {type:Tool;x2:number;y2:number};
+export type Mark=Point & {type:Tool;x2:number;y2:number};
 type Note={id:number;page:string;afterActions?:boolean;status:'open'|'resolved';comment:string;marks:Mark[]};
 type Props={course:string;page:string;revision?:string;frame:RefObject<HTMLIFrameElement|null>};
 
-function capture(frame:Window,page:string):Promise<string> {
+export function capture(frame:Window,page:string):Promise<string> {
   return new Promise((resolve,reject)=>{
     const {port1,port2}=new MessageChannel();
     const timer=setTimeout(()=>{port1.close();reject(Error('截图超时，请重试。'));},10000);
@@ -20,7 +20,7 @@ function capture(frame:Window,page:string):Promise<string> {
     frame.postMessage({channel:'creator-capture',page},'*',[port2]);
   });
 }
-async function annotate(screenshot:string,marks:Mark[]) {
+export async function annotate(screenshot:string,marks:Mark[]) {
   const image=new Image();
   image.src=screenshot;
   await image.decode();
@@ -40,16 +40,16 @@ async function annotate(screenshot:string,marks:Mark[]) {
   return canvas.toDataURL();
 }
 
-function point(e:PointerEvent<SVGSVGElement>) {
+export function point(e:PointerEvent<SVGSVGElement>) {
   const b=e.currentTarget.getBoundingClientRect();
   const axis=(n:number,max:number)=>Math.round(Math.min(max,Math.max(0,n*max)));
   return {x:axis((e.clientX-b.left)/b.width,1600),y:axis((e.clientY-b.top)/b.height,900)};
 }
-function shape(type:Tool,a:Point,b:Point):Mark {
+export function shape(type:Tool,a:Point,b:Point):Mark {
   return type==='arrow'?{type,...a,x2:b.x,y2:b.y}:
     {type,x:Math.min(a.x,b.x),y:Math.min(a.y,b.y),x2:Math.max(a.x,b.x),y2:Math.max(a.y,b.y)};
 }
-function Marks({items}:{items:Mark[]}) {
+export function Marks({items}:{items:Mark[]}) {
   return <g stroke="#e34a2b" strokeWidth="5" fill="none" strokeLinejoin="round" strokeLinecap="round">
     {items.map(({type,x,y,x2,y2},i)=>type==='rect'?
       <rect key={i} x={x} y={y} width={x2-x} height={y2-y} rx={6} fill="#fe54280b"/>:

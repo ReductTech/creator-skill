@@ -71,7 +71,7 @@ def export_source(directories, *, ffmpeg='ffmpeg', ffprobe='ffprobe', checks=Non
         root = get_target_root(Path(project).resolve())
         directories = [(root / p).resolve() for p in directories]
         module = os.environ.get('CREATOR_SKILL_PACK_MODULE')
-        selected = resolve_module(module, root)[0] if module else None
+        selected = resolve_module(module, root, include_live=True)[0] if module else None
         if any(not p.is_relative_to(root) or (selected and p != selected) for p in directories):
             started=time.monotonic();report=start_report(directories,None)
             report['issues']['serious'].append({'code':'CONTEXT_SCOPE','message':'输入超出指定工程或课件范围。'})
@@ -125,6 +125,13 @@ def _export_source(directories, output, *, ffmpeg, ffprobe, checks, shuku, actio
         if blocked:
             return finish_report(report, started, 'failed')
         report['coverage']['sourceChecks'] = True
+        live = [name for name in files if name.count('/') == 2 and name.endswith('/live.json')]
+        if live and (actions is not None or (checks == 'prepare' and inspection['moduleCount'] != 1)):
+            raise ValueError('演播提交请单独选择一个工程，不支持演示的 --actions。')
+        if live and checks != 'prepare':
+            report['issues']['warnings'].append({'code':'LIVE_PREVIEW_UNVERIFIED',
+                'path':live[0], 'message':'尚未执行演播逐场景渲染检查。',
+                'repair':'请在 Live 播放器核对时间轴、配音与字幕。'})
         if actions is not None:
             stage, stage_started = 'interaction-plan', time.monotonic()
             report['coverage']['interactions'] = False
@@ -132,11 +139,11 @@ def _export_source(directories, output, *, ffmpeg, ffprobe, checks, shuku, actio
                 raise ValueError('--actions 需要浏览器，请改用 creator prepare 或 pack --checks auto。')
             actions = group_actions(actions, files)
             record_stage(report, stage, stage_started, 'passed', pageCount=sum(map(len, actions.values())))
-        original_outline = next((path for name,path in files.items() if name.endswith('/outlines.json') and name.count('/')==2),None)
+        original_outline = next((path for name,path in files.items() if name.endswith(('/outlines.json','/live.json')) and name.count('/')==2),None)
         source_shared = next((p for p in [original_outline.parent.parent/'shared' if original_outline else SKILL_ROOT/'shared', SKILL_ROOT/'shared']
                               if (p/'style.json').is_file()),None)
         capability = None
-        if checks in ('auto','prepare'):
+        if checks in ('auto','prepare') and len(live) != inspection['moduleCount']:
             has_media = any(path.suffix.lower() in VIDEO_EXTENSIONS|AUDIO_EXTENSIONS and
                             (path.suffix.lower()!='.ts' or '/assets/' in name) for name,path in files.items())
             buildable = any(json.loads(path.read_text(encoding='utf-8-sig')).get('entry') or json.loads(path.read_text(encoding='utf-8-sig')).get('ppt',{}).get('entry')
@@ -165,10 +172,23 @@ def _export_source(directories, output, *, ffmpeg, ffprobe, checks, shuku, actio
             if blocked:
                 return finish_report(report, started, 'failed')
             files, _ = prepare_images(files, Path(temporary))
+            if live and checks == 'prepare':
+                from module.live_validation import check_live
+                stage, stage_started = 'live-rendering', time.monotonic()
+                try:
+                    files = check_live(files, live[0], Path(temporary)/'live-preview')
+                except ImportError as exc:
+                    raise RuntimeError('演播验收需要 Playwright 和 Chromium') from exc
+                report['coverage'].update(localBuild=True, rendering=True, liveScenes=True)
+                report['localChecks'] = {'coverage': {'localBuild':True, 'rendering':True, 'standaloneRendering':True},
+                                         'checks':[{'check':'live-scenes','status':'passed'}]}
+                record_stage(report, stage, stage_started, 'passed')
             if capability:
                 stage, stage_started = 'local-checks', time.monotonic()
                 evidence = check_evidence_directory(directories[0], output)
                 files, report['localChecks'] = local_checks(files, Path(temporary), capability, evidence, shared=source_shared, actions=actions)
+                if live:
+                    report['localChecks']['coverage'].update(localBuild=False, rendering=False, standaloneRendering=False)
                 for item in report['localChecks']['issues']:
                     report['issues']['serious' if item.get('blocking') else 'warnings'].append(item)
                 report['coverage'].update(localBuild=report['localChecks']['coverage']['localBuild'], rendering=report['localChecks']['coverage']['rendering'])

@@ -102,7 +102,7 @@ async function pick(){
 }
 export function resolveTarget(value){
  let project=fs.realpathSync(value);
- const module=fs.existsSync(path.join(project,'outlines.json'))&&/^[0-9a-f-]{36}$/.test(path.basename(project))?path.basename(project):undefined;
+ const module=['live.json','outlines.json'].some(name=>fs.existsSync(path.join(project,name)))&&/^[0-9a-f-]{36}$/.test(path.basename(project))?path.basename(project):undefined;
  if(module)project=path.dirname(project);
  if(path.basename(project)==='modules')project=path.dirname(project);
  return {project,module};

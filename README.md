@@ -224,6 +224,10 @@ Advanced 模式的 `--record approved` 和 `--record accepted` 分别记录用�
 
 ## 交付与发布
 
+演播使用独立编译器和时间轴渲染器。每个 `live.json` 场景通过 `entry` 指向默认导出 React 组件的 `.tsx` 文件，组件接收 `timeMs` 和 `durationMs`。清单无需版本字段或 PPT 入口。使用 `audio.file` 指定配音，`subtitles` 指定 JSON 或 WebVTT 字幕，也可读取旧字段 `captions`。
+
+`cs export` 可以直接导出演播源码。`cs prepare` 每次验收一份演播，使用 Playwright 和 Chromium 在副本里逐场景检查，失败会阻止出包。`cs publish` 在本地播放器中等待作者点击发布，术库工作区再次确认后才发布。
+
 **默认保留原稿。** `pack` 和 `prepare` 在临时副本中转换图片、改写引用，仍支持 `--copy`。只有显式加 `--in-place` 才会改写原工程并删除被替换的旧图，后续失败不回滚。
 
 | 命令 | 产生的结果 |

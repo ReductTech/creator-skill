@@ -1,15 +1,23 @@
 // Playback transport. The scene never sees audio, rate or playback state.
 export type Files=Record<string,Uint8Array>;
 type Track={file:string;startMs?:number;offsetMs?:number};
-type Manifest={durationMs?:number;audio?:Track;captions?:string;chapters?:string;scenes?:{id?:string;title?:string;entry?:string;durationMs:number;thumbnail?:string}[]};
+type Manifest={durationMs?:number;audio?:Track;subtitles?:string;captions?:string;chapters?:string;scenes?:{id?:string;title?:string;entry?:string;durationMs:number;thumbnail?:string}[]};
 type Caption={startMs:number;endMs?:number;text:string};
 type Chapter={startMs:number;title:string;thumbnail?:string};
 type Timeline={durationMs:number;chapters:Chapter[];captions:Caption[];audio?:Track;bytes?:Uint8Array};
+function readVtt(text:string):Caption[]{
+ const ms=(v:string)=>Math.round(v.split(':').reduce((sum,n)=>sum*60+Number(n),0)*1000);
+ return text.replaceAll('\r','').split(/\n\s*\n/).flatMap(block=>{
+  const m=block.match(/^([\d:.]+)\s+-->\s+([\d:.]+).*\n([\s\S]+)/m);
+  return m&&ms(m[2])>ms(m[1])?[{startMs:ms(m[1]),endMs:ms(m[2]),text:m[3].trim()}]:[];
+ });
+}
 export function readTimeline(files:Files,id:string):Timeline{
  const read=(file:string)=>JSON.parse(new TextDecoder().decode(files[id+'/'+file]).replace(/^\uFEFF/,''));
- if(files[id+'/storyboard.json']){
-  const board=read('storyboard.json');
-  if(board.version!==1||!Array.isArray(board.scenes)||!board.scenes.length)throw Error('分镜脚本版本或场景列表无效');
+ const doc:Manifest=read(files[id+'/live.json']?'live.json':'storyboard.json');
+ if(Array.isArray(doc.scenes)){
+  const board=doc;
+  if(!board.scenes?.length)throw Error('分镜场景列表无效');
   let durationMs=0;
   const chapters=board.scenes.map((scene:any)=>{
    if(!Number.isFinite(scene.durationMs)||scene.durationMs<=0)throw Error('场景时长无效');
@@ -24,23 +32,10 @@ export function readTimeline(files:Files,id:string):Timeline{
    }
    return {startMs,title:String(scene.title??scene.id),thumbnail};
   });
-  const captions=board.subtitles?read(board.subtitles):[];
+  const track=board.subtitles??board.captions;
+  const captions=track?.endsWith('.vtt')?readVtt(new TextDecoder().decode(files[id+'/'+track])):track?read(track):[];
   if(!Array.isArray(captions))throw Error('字幕格式无效');
   const audio:Track|undefined=board.audio;
-  return {durationMs,chapters,captions,audio,bytes:audio?files[id+'/'+audio.file]:undefined};
- }
- const doc:Manifest=read('live.json');
- if(Array.isArray(doc.scenes)){
-  if(!doc.scenes.length)throw Error('live.json 缺少 scenes');
-  let durationMs=0;
-  const chapters=doc.scenes.map((scene:any)=>{
-   if(!Number.isFinite(scene.durationMs)||scene.durationMs<=0)throw Error('场景时长无效');
-   const startMs=durationMs; durationMs+=scene.durationMs;
-   return {startMs,title:String(scene.title??scene.id),thumbnail:undefined};
-  });
-  const captions=doc.captions?read(doc.captions):[];
-  if(!Array.isArray(captions))throw Error('字幕格式无效');
-  const audio:Track|undefined=doc.audio;
   return {durationMs,chapters,captions,audio,bytes:audio?files[id+'/'+audio.file]:undefined};
  }
  const durationMs=doc.durationMs;

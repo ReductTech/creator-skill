@@ -27,7 +27,8 @@ def write_source_archive(files, report, output, producer):
     if output.exists() or output.is_symlink():
         raise ValueError('Output already exists; choose a new .zip path')
     output = output.resolve()
-    roots = [path.parent for name, path in files.items() if name.count('/') == 2 and name.endswith('/outlines.json')]
+    roots = [path.parent for name, path in files.items() if name.count('/') == 2
+             and name.endswith(('/outlines.json', '/live.json'))]
     if any(output.is_relative_to(root) for root in roots):
         raise ValueError('Output must be outside the selected module directories')
     seen, total, snapshots = set(), 0, {}

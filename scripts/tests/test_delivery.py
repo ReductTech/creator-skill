@@ -259,3 +259,104 @@ def test_archive_failure_returns_full_serious_error_report(tmp_path, monkeypatch
     assert 'disk failure' in result['issues']['serious'][0]['reason']
     assert Path(result['reportPath']).is_file()
     assert not Path(result['output']).exists()
+
+
+def live_course(parent):
+    directory = parent / str(uuid4())
+    directory.mkdir(parents=True)
+    mid = directory.name
+    scene = {'id': str(uuid4()), 'title': 'Live scene', 'snippet': 'Live scene notes',
+             'entry': 'StarterPpt.tsx', 'durationMs': 1200}
+    (directory/'StarterPpt.tsx').write_text(
+        "import manifest from './live.json'; export const deck={id:manifest.id, scenes:[]};",
+        encoding='utf-8')
+    (directory/'live.json').write_text(json.dumps({
+        'id': mid, 'title': 'Live fixture', 'path': '/modules/'+mid,
+        'ppt': {'entry': 'StarterPpt.tsx'}, 'scenes': [scene],
+    }), encoding='utf-8')
+    return directory
+
+
+def test_live_basic_export_preserves_manifest_and_source(tmp_path):
+    directory = live_course(tmp_path/'live')
+    original = snapshot(directory)
+    result = export_source([directory], checks='basic')
+    assert result['status'] == 'passed'
+    assert result['coverage']['sourceChecks'] is True
+    assert result['coverage']['zipIntegrity'] is True
+    assert any(item['code'] == 'LIVE_PREVIEW_UNVERIFIED' for item in result['issues']['warnings'])
+    assert snapshot(directory) == original
+    with zipfile.ZipFile(result['output']) as archive:
+        names = archive.namelist()
+        assert archive.read(f'modules/{directory.name}/live.json') == original['live.json']
+        assert not any(name.endswith('/outlines.json') for name in names)
+        assert archive.testzip() is None
+
+
+def test_live_export_rejects_page_directory_residue(tmp_path):
+    directory = live_course(tmp_path/'live')
+    stale = directory/'pages'/'OldPage'
+    stale.mkdir(parents=True)
+    (stale/'OldPage.tsx').write_text('export const OldPage=()=>null', encoding='utf-8')
+    result = export_source([directory], checks='basic')
+    assert not result['outputCreated'] and result['seriousErrorCount']
+    assert any('pages/' in issue['reason'] for issue in result['issues']['serious'])
+
+
+def test_live_discovery_rejects_ambiguous_dual_manifest(tmp_path):
+    directory = live_course(tmp_path/'live')
+    (directory/'outlines.json').write_text('{}', encoding='utf-8')
+    with pytest.raises(ValueError, match='only one'):
+        discover_modules([directory])
+
+
+@pytest.mark.parametrize('bad', ['duration', 'audio', 'identity', 'captions', 'entry'])
+def test_invalid_live_source_fails_without_modifying_input(tmp_path, bad):
+    directory = live_course(tmp_path)
+    manifest = directory/'live.json'
+    doc = json.loads(manifest.read_text())
+    if bad == 'duration':
+        doc['scenes'][0]['durationMs'] = 0
+    elif bad == 'identity':
+        doc['moduleIdentity'] = {'id': str(uuid4()), 'version': 1}
+    elif bad == 'entry':
+        doc['scenes'][0]['entry'] = 'missing.tsx'
+    elif bad == 'audio':
+        doc['audio'] = {'file': 'missing.mp3'}
+    else:
+        doc['captions'] = 'missing.json'
+    manifest.write_text(json.dumps(doc))
+    before = snapshot(directory)
+    result = export_source([directory])
+    assert not result['outputCreated'] and result['seriousErrorCount']
+    assert snapshot(directory) == before
+
+
+def test_live_and_presentation_export_together(tmp_path):
+    project = tmp_path/'mixed'
+    live = live_course(project/'modules')
+    slides = course(project/'modules')
+    result = export_source([project])
+    assert result['status'] == 'passed' and not result['submissionReady']
+    with zipfile.ZipFile(result['output']) as archive:
+        for folder, manifest in [(live, 'live.json'), (slides, 'outlines.json')]:
+            assert archive.read(f'modules/{folder.name}/{manifest}') == (folder/manifest).read_bytes()
+
+
+def test_live_cli_default_export_and_module_selection(tmp_path):
+    cli = SCRIPTS.parent/'bin/cs.mjs'
+    project = tmp_path/'live demo'
+    def run(*args):
+        return json.loads(subprocess.check_output(['node', cli, *args], cwd=tmp_path,
+                          encoding='utf8', env={**os.environ, 'CREATOR_SKILL_CHECK_MODE': 'auto'}))
+    meta = run('init', project, '--live')
+    assert meta['units'] == 2
+    module = project/'modules'/meta['module']
+    assert (module/'scenes').is_dir() and not (module/'pages').exists()
+    board = json.loads((module/'live.json').read_text(encoding='utf-8'))
+    assert 'version' not in board and 'ppt' not in board
+    assert all((module/scene['entry']).is_file() for scene in board['scenes'])
+    for options in [[], ['--module', meta['module']]]:
+        result = run('export', project, *options)
+        assert result['status'] == 'passed' and not result['submissionReady']
+        assert result['coverage']['zipIntegrity']

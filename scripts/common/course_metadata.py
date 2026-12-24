@@ -1,5 +1,6 @@
 """Bundled Python metadata contract; authoritative platform checks run on the server."""
 import json
+import math
 from pathlib import Path
 import re
 
@@ -20,6 +21,34 @@ def normalize_outline(doc):
                            if isinstance(page, dict) else page for page in doc['pages']]
     return result
 
+
+def scene_errors(doc, label, *, complete=False):
+    scenes = doc.get('scenes')
+    if not isinstance(scenes, list) or len(scenes) > RULES['max_pages']:
+        return ['Live scenes require stable scene IDs: ' + label]
+    if complete and not scenes:
+        return [label + ': scenes must be a nonempty array']
+    errors = []
+    seen = set()
+    for number, scene in enumerate(scenes, 1):
+        if not isinstance(scene, dict):
+            errors.append(f'{label}: scene {number} must be an object')
+            continue
+        uid = scene.get('id')
+        if not isinstance(uid, str) or not re.fullmatch(RULES['page_uuid_pattern'], uid):
+            errors.append('Scene id must be a canonical UUID: ' + label)
+        elif uid in seen:
+            errors.append('Duplicate scene IDs: ' + label)
+        else:
+            seen.add(uid)
+        if complete:
+            for field in ('title', 'snippet'):
+                if not isinstance(scene.get(field), str) or (field == 'title' and not scene[field].strip()):
+                    errors.append(f'{label}: scene {number} has no {field}')
+            duration = scene.get('durationMs')
+            if type(duration) not in (int, float) or not math.isfinite(duration) or duration <= 0:
+                errors.append(f'{label}: scene {number} has invalid durationMs')
+    return errors
 
 def page_errors(doc, label, *, complete=False):
     doc = normalize_outline(doc)
@@ -78,4 +107,6 @@ def module_errors(doc, identity, *, complete=False, exists=None):
         valid = isinstance(entry, str) and '\\' not in entry and ':' not in entry and all(p not in ('', '.', '..') for p in entry.split('/'))
         if not valid or complete and not entry.endswith(RULES['entry_extension']) or exists and not exists(entry):
             errors.append('Missing course entry: ' + identity + '/' + str(entry))
+    if isinstance(doc.get('scenes'), list) or (isinstance(doc.get('ppt'), dict) and doc.get('ppt', {}).get('entry') and 'live.json' in str(doc.get('path', ''))):
+        return errors + scene_errors(doc, identity, complete=complete)
     return errors + page_errors(doc, identity, complete=complete)

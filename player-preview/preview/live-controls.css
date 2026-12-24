@@ -1,51 +1,79 @@
-.shuku-ppt-reader.cw-app.cw-live-player{grid-template-columns:minmax(0,1fr)}
-.shuku-ppt-reader.cw-live-player .cw-main{grid-column:1;min-height:0;display:flex;flex-direction:column;padding:0;background:#eef2f7}
-.shuku-ppt-reader.cw-live-player .cw-viewport{flex:1;min-height:0;padding:18px 32px 16px;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 40%,#fff,#edf1f7)}
-.shuku-ppt-reader.cw-live-player .cw-slide-wrap{position:relative;flex:none;box-shadow:0 8px 28px #182c471c;border-radius:9px;overflow:hidden}
-.shuku-ppt-reader .live-subtitle{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);max-width:92%;width:max-content;padding:8px 18px;border-radius:6px;background:#08172dd9;color:white;font-size:clamp(12px,1.1vw,18px);text-align:center;line-height:1.5;margin:0;pointer-events:none}
-.shuku-ppt-reader .live-controls{flex:none;padding:6px 32px 19px;background:#fff;border-top:1px solid #dae2ec;color:#40516b}
-.shuku-ppt-reader .live-buttons{display:flex;align-items:center;gap:15px;height:47px;border-bottom:1px solid #edf0f5;margin-bottom:9px}
-.shuku-ppt-reader .live-buttons button{display:flex;align-items:center;gap:4px;border:0;background:transparent;cursor:pointer;padding:5px 7px;color:inherit}
-.shuku-ppt-reader .live-buttons svg{width:18px;height:18px}
-.shuku-ppt-reader .live-buttons input{width:70px;accent-color:#457ad5}
-.shuku-ppt-reader .live-buttons time{font-size:13px;font-variant-numeric:tabular-nums;font-weight:600}
-.shuku-ppt-reader .live-buttons time span{color:#8b98aa;font-weight:400}
-.shuku-ppt-reader .live-buttons .live-kind{margin-left:auto;font-size:12px;color:#527ec1}
-.shuku-ppt-reader .live-buttons select{color:inherit;border:1px solid #dfe6ef;background:white;border-radius:5px}
-.shuku-ppt-reader .live-buttons [aria-pressed=true]{color:#2866d0}
-.shuku-ppt-reader .live-timeline-heading{display:flex;align-items:center;gap:12px;height:23px;font-size:12px;margin-bottom:2px}
-.shuku-ppt-reader .live-timeline-heading strong{font-weight:600;color:#324866}
-.shuku-ppt-reader .live-timeline-heading span,.shuku-ppt-reader .live-timeline-heading small{color:#8a97a9;font-size:11px}
-.shuku-ppt-reader .live-timeline-heading small{margin-left:auto}
-.shuku-ppt-reader .live-timeline{position:relative;height:112px}
-.shuku-ppt-reader .live-ruler{position:relative;height:26px;border-bottom:1px solid #dfe5ee;background:repeating-linear-gradient(90deg,#dfe5ee 0 1px,transparent 1px 2.5%);background-size:100% 5px;background-position:bottom;background-repeat:no-repeat}
-.shuku-ppt-reader .live-ruler span{position:absolute;top:0;font-size:10px;color:#8b98aa;font-variant-numeric:tabular-nums;transform:translateX(-50%)}
-.shuku-ppt-reader .live-ruler span:first-child{transform:none}
-.shuku-ppt-reader .live-ruler .live-end{right:0;transform:none}
-.shuku-ppt-reader .live-filmstrip{display:flex;height:86px;border-radius:5px;overflow:hidden;border:1px solid #cbd9eb;background:#14243a}
-.shuku-ppt-reader .live-segment{position:relative;overflow:hidden;border-right:3px solid white}
-.shuku-ppt-reader .live-segment:last-child{border-right:0}
-.shuku-ppt-reader .live-segment img{width:100%;height:100%;object-fit:cover;object-position:center 43%;opacity:.8}
-.shuku-ppt-reader .live-segment.is-active{box-shadow:inset 0 0 0 2px #6798ff}
-.shuku-ppt-reader .live-segment.is-active img{opacity:1}
-.shuku-ppt-reader .live-segment-caption{position:absolute;inset:auto 0 0;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 10px;background:linear-gradient(transparent,#04142de8);color:white;font-size:11px}
-.shuku-ppt-reader .live-segment-caption small{font-size:10px;opacity:.75}
-.shuku-ppt-reader .live-playhead{position:absolute;top:18px;bottom:-4px;width:2px;background:#ee6470;z-index:3;pointer-events:none;box-shadow:0 0 0 1px #ffffff3b}
-.shuku-ppt-reader .live-playhead>span{position:absolute;top:-4px;left:-4px;border-radius:2px 2px 0 0;width:10px;height:9px;background:#ee6470;clip-path:polygon(0 0,100% 0,100% 55%,50% 100%,0 55%)}
-.shuku-ppt-reader.cw-app input.live-scrubber{position:absolute;inset:0;opacity:0;width:100%;height:100%;padding:0;margin:0;cursor:ew-resize;z-index:4}
-.shuku-ppt-reader .live-timeline:has(input:focus-visible){outline:2px solid #6e9bfa;outline-offset:4px}
-.shuku-ppt-reader .live-error{font-size:12px;color:#b8394a;margin:8px 0 0}
-.shuku-ppt-reader .cw-viewport:fullscreen .live-controls{position:absolute;bottom:0;left:0;right:0;z-index:10}
-.shuku-ppt-reader.cw-live-player .cw-viewport:fullscreen{padding-bottom:222px}
-@media(max-width:800px){
-.shuku-ppt-reader .live-controls{padding-left:14px;padding-right:14px}
-.shuku-ppt-reader .live-buttons{gap:6px}
-.shuku-ppt-reader .live-buttons input{width:50px}
-.shuku-ppt-reader .live-buttons .live-kind{display:none}
-.shuku-ppt-reader .live-segment-caption small{display:none}
-.shuku-ppt-reader.cw-live-player .cw-viewport{padding:10px}
-}
+.creator-live.cw-app.cw-live-player{grid-template-columns:minmax(0,1fr)}
+.creator-live.cw-live-player .cw-main{grid-column:1;min-height:0;display:flex;flex-direction:column;padding:0;background:#f3f5f9}
+.creator-live.cw-live-player .cw-viewport{flex:1;min-height:0;padding:24px 36px;display:flex;align-items:center;justify-content:center;background:#f3f5f9}
+.creator-live.cw-live-player .cw-slide-wrap{position:relative;flex:none;box-shadow:0 12px 40px #1b2d441a;border-radius:8px;overflow:hidden}
+.creator-live .live-subtitle{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);max-width:92%;width:max-content;padding:8px 18px;border-radius:6px;background:#08172dd9;color:white;font-size:clamp(12px,1.1vw,18px);text-align:center;line-height:1.5;margin:0;pointer-events:auto;user-select:text;cursor:text}
+.creator-live .live-controls{flex:none;padding:0 24px 12px;background:#fff;border-top:1px solid #e2e7f0;color:#40516b}
+.creator-live.cw-app .live-controls svg{width:16px;height:16px;flex:none}
+.creator-live .live-transport{display:flex;align-items:center;gap:22px;min-height:70px;border-bottom:1px solid #edf0f5;padding:10px 0}
+.live-transport-play,.live-volume-group,.live-view-settings{display:flex;align-items:center;gap:12px}
+.creator-live.cw-app .live-transport button{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-family:inherit;font-size:12px;min-height:36px;border:1px solid #dce3ef;border-radius:8px;padding:7px 12px;background:#fff;color:#576985;cursor:pointer;white-space:nowrap}
+.creator-live.cw-app .live-transport button:hover:not(:disabled){background:#f1f5fd;border-color:#b5c8e9}
+.creator-live.cw-app .live-transport button.live-play-button{min-width:88px;min-height:40px;background:#3d65d3;border:1px solid #3159c2;color:#fff;box-shadow:0 2px 4px #22418b1c;font-weight:600}
+.creator-live.cw-app .live-transport button.live-play-button:hover:not(:disabled){background:#2d53b6;border-color:#284dac}
+.creator-live .live-transport time{font-size:13px;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap;letter-spacing:.02em;color:#3d4f6e}
+.live-transport time span{font-size:12px;font-weight:400;color:#929daf;margin-left:3px}
+.live-volume-group{gap:9px;border-left:1px solid #e6ebf3;padding-left:20px}
+.creator-live.cw-app .live-transport button.live-mute-button{border-color:transparent;background:transparent;padding:6px 2px;color:#6b7d98}
+.creator-live.cw-app .live-transport input[type=range]{width:86px;max-width:none;height:20px;padding:0;margin:0;border:0;border-radius:0;background:transparent;accent-color:#567bd4;cursor:pointer}
+.live-volume-group output{font-size:11px;color:#8897ad;width:31px;font-variant-numeric:tabular-nums}
+.live-transport-message{flex:1;font-size:12px;color:#8b96a8}
+.live-view-settings{gap:12px}
+.creator-live.cw-app .live-transport .live-caption-button[aria-pressed=true]{background:#f0f5ff;border-color:#cfddf5;color:#436ac5}
+.live-caption-button b{font-size:10px;font-weight:500;background:#e2eaff;color:#5276ca;padding:1px 5px;border-radius:4px;margin-left:4px}
+.live-caption-button[aria-pressed=false] b{background:#eef1f5;color:#94a0b2}
+.live-speed{display:flex;align-items:center;gap:10px;font-size:12px;color:#75839a;padding-left:16px;border-left:1px solid #e6ebf3;white-space:nowrap}
+.creator-live.cw-app .live-speed select{font-family:inherit;font-size:12px;color:#435875;background:#fff;border:1px solid #dce3ef;border-radius:8px;height:36px;min-width:74px;padding:5px 9px;cursor:pointer}
+.creator-live.cw-app .live-controls button:focus-visible,.creator-live .live-ruler:focus-visible{outline:2px solid #7396e8;outline-offset:2px}
+.creator-live .live-timeline-heading{display:flex;align-items:center;gap:10px;height:43px;font-size:12px}
+.live-timeline-heading strong{font-weight:600;color:#3b4c67}
+.live-timeline-heading>span{font-size:11px;color:#9aa5b5}
+.live-timeline-heading>small{font-size:11px;color:#94a0b3;margin-left:12px}
+.live-zoom{margin-left:auto;display:flex;align-items:center;gap:4px}
+.creator-live.cw-app .live-zoom button{display:flex;align-items:center;justify-content:center;background:#fff;color:#708098;border:1px solid #e0e6ef;border-radius:6px;width:28px;height:27px;padding:5px;cursor:pointer}
+.creator-live.cw-app .live-zoom button:hover:not(:disabled){background:#edf3ff;border-color:#b6c9ec}
+.creator-live.cw-app .live-zoom button:disabled{opacity:.35}
+.creator-live.cw-app .live-zoom svg{width:13px;height:13px}
+.live-zoom span{width:43px;text-align:center;font-size:10px;color:#7d8da6;font-variant-numeric:tabular-nums}
+.live-timeline-scroll{overflow-x:auto;overflow-y:hidden;padding-bottom:6px;scrollbar-width:thin;scrollbar-color:#bdcbe1 #f3f5f9;overscroll-behavior:contain}
+.creator-live .live-timeline{position:relative;min-width:640px;padding-bottom:3px}
+.creator-live .live-ruler{position:relative;height:28px;border-bottom:1px solid #e1e6ef;background:repeating-linear-gradient(90deg,#e1e6ef 0 1px,transparent 1px 2.5%);background-size:100% 5px;background-position:bottom;background-repeat:no-repeat;cursor:ew-resize;touch-action:none}
+.live-ruler span{position:absolute;top:0;font-size:10px;color:#94a1b5;font-variant-numeric:tabular-nums;transform:translateX(-50%);pointer-events:none;user-select:none}
+.live-ruler span:first-child{transform:none}
+.live-ruler .live-end{right:0;transform:none}
+.live-filmstrip{display:flex;height:48px;background:#f4f6fa;border:0;border-radius:7px;overflow:hidden;touch-action:none;cursor:ew-resize}
+.creator-live.cw-app button.live-segment{position:relative;overflow:hidden;display:block;flex:none;padding:0;margin:0;min-width:0;height:100%;border:0;border-right:3px solid white;background:#eef1f7;border-radius:0;color:#5d6c83;text-align:left;cursor:ew-resize;user-select:none;touch-action:none}
+.creator-live.cw-app button.live-segment:hover{background:#e7edfa}
+.creator-live.cw-app button.live-segment.is-active{background:#e6edff;box-shadow:inset 0 0 0 1.5px #8ea9eb;color:#345ab4;border-radius:5px}
+.live-segment img{width:100%;height:100%;object-fit:cover;object-position:center 43%;pointer-events:none}
+.live-segment-caption{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 12px;font-size:12px;background:none;color:inherit;pointer-events:none}
+.live-segment:has(img) .live-segment-caption{background:#12213a8a;color:white}
+.live-segment-caption>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.live-segment-caption small{font-size:10px;opacity:.65}
+.live-segment-caption em{font-style:normal;font-size:10px;opacity:.55;margin-right:8px}
+.ln-wave{display:block;width:100%;height:24px;margin:5px 0;background:#f7f9fc;border-radius:4px;opacity:.7}
+.ln-wave[hidden]{display:none}
+.ln-cues{position:relative;height:31px;margin-top:5px}
+.ln-cues:empty{display:none}
+.creator-live.cw-app .ln-cues button{position:absolute;display:block;text-align:left;top:0;height:29px;min-width:0;padding:0 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:1px solid white;border-radius:4px;font-size:11px;line-height:27px;background:#f0f3f8;color:#748197;cursor:pointer}
+.creator-live.cw-app .ln-cues button:hover{background:#e5edff;color:#375ec0}
+.creator-live.cw-app .ln-cues button[aria-pressed=true]{background:#dfe9ff;box-shadow:inset 0 0 0 1px #7698e1;color:#3157b4}
+.live-playhead{position:absolute;top:22px;bottom:0;width:2px;background:#5c7bd3;z-index:3;pointer-events:none}
+.live-playhead>span{position:absolute;top:-4px;left:-4px;width:10px;height:9px;background:#5c7bd3;clip-path:polygon(0 0,100% 0,100% 55%,50% 100%,0 55%)}
+.live-cue-detail{display:flex;align-items:flex-start;gap:10px;padding:9px 12px;margin-top:7px;border-radius:7px;background:#f4f7fd;font-size:12px;max-height:75px;overflow:auto}
+.live-cue-detail>svg{color:#7392d3;margin-top:3px}
+.live-cue-detail time{font-size:11px;color:#7185ab;white-space:nowrap;line-height:1.8}
+.live-cue-detail p{margin:0;line-height:1.8;user-select:text;flex:1;color:#475872}
+.creator-live.cw-app .live-cue-detail button{font-size:11px;border:1px solid #dbe4f3;background:white;border-radius:5px;color:#7c8da9;white-space:nowrap;cursor:pointer;padding:3px 8px}
+.live-error{font-size:12px;color:#b8394a;margin:8px 0 0}
+.creator-live .cw-viewport:fullscreen .live-controls{position:absolute;bottom:0;left:0;right:0;z-index:10}
+.creator-live.cw-live-player .cw-viewport:fullscreen{padding:12px 20px 305px!important}
+.creator-live .live-controls.live-loading{height:240px;display:grid;place-items:center;color:#536882}
+@media(max-width:1000px){.live-timeline-heading>small{display:none}.live-volume-group{padding-left:12px}.creator-live .live-transport{gap:14px}.live-transport-play{gap:9px}}
+@media(max-width:760px){.creator-live .live-controls{padding:0 14px 12px}.creator-live.cw-live-player .cw-viewport{padding:12px}.creator-live .live-transport{flex-wrap:wrap;gap:12px;padding:12px 0}.live-transport-message{display:none}.live-view-settings{margin-left:auto}.live-volume-group{border:0;padding:0}.live-volume-group output,.live-mute-button span{display:none}.creator-live.cw-app .live-transport input[type=range]{width:60px}.live-segment-caption small{display:none}}
 
-.shuku-ppt-reader.cw-live-player .cw-viewport:fullscreen{padding:12px 20px 230px!important}
-
-.shuku-ppt-reader .live-controls.live-loading{height:219px;display:grid;place-items:center;color:#536882}
+.creator-live{display:flex;flex-direction:column;height:100dvh;font:14px system-ui;color:#203450;background:white}
+.creator-live *{box-sizing:border-box}
+.creator-live>header{display:flex;align-items:center;gap:18px;padding:12px 24px}
+.creator-live>header strong{margin-right:auto}
+.creator-live .compiled-course-surface{transform-origin:top left}

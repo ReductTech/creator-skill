@@ -67,7 +67,7 @@ export function publishPackage(courses, env) {
       return json(response, 403, {error: '请在本机 Creator Skill 预览中发起发布。'});
     }
     const course = courses.find(item => item.id === url.searchParams.get('course'));
-    if (!course || !(course.ppt?.entry || course.entry)) {
+    if (!course || !(course.kind === 'live' || course.ppt?.entry || course.entry)) {
       return json(response, 404, {error: '找不到可发布的课件。'});
     }
     let job = pending.get(course.id);

@@ -46,19 +46,23 @@ def project_path(value, *, external=False):
     return target
 
 
-def read_modules(root=None):
+def read_modules(root=None, *, include_live=False):
     root = Path(root) if root is not None else get_target_root()
-    for path in outline_paths(root):
+    paths = outline_paths(root)
+    if include_live:
+        base = root/'modules' if (root/'modules').is_dir() else root
+        paths.extend(sorted(base.glob('*/live.json')))
+    for path in paths:
         document = json.loads(path.read_text(encoding="utf-8-sig"))
         if not isinstance(document, dict):
             raise ValueError(f"Invalid outline: {path}")
         yield path.parent, document
 
 
-def resolve_module(requested, root=None):
+def resolve_module(requested, root=None, *, include_live=False):
     matches = [
         (directory, doc)
-        for directory, doc in read_modules(root)
+        for directory, doc in read_modules(root, include_live=include_live)
         if requested.lower()
         in {
             directory.name.lower(),

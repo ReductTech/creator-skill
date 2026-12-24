@@ -147,7 +147,8 @@
     "compiler/worker.js": "2599e2652fe1c7e84af82d081d3742c773ea94721edaba927680f27ab6011f50",
     "compiler/esbuild.wasm": "b1831a5c0f6cf688034fb94d0419812f165ea316a3380d3fc00a151e562d2eaf",
     "compiler/frame.mjs": "d14705f2125f6b2bba836ebee2671c158517d0d62289dd27cf712331171ee80b",
-    "compiler/frame.d.mts": "9d031f4988d9483cabdca35c2caa3cc74ae92d7f42d3b447fee3579d14ffd60d"
+    "compiler/frame.d.mts": "9d031f4988d9483cabdca35c2caa3cc74ae92d7f42d3b447fee3579d14ffd60d",
+    "compiler/live-worker.js": "36e30bbb1a52f9661a5eec3cf95330c107657e52951e6a51dbcdca29232d2ce4"
   },
   "inputs": {
     "frontend/node_modules/esbuild-wasm/lib/browser.js": "91593b8f5d1021600a92443717a52e311bb1e1b772981f6aab76cd0ffba33169",
@@ -163,7 +164,9 @@
     "frontend/src/features/authoring/compiler/build.ts": "d8a6b6ab0b43649715c961a4399c48d63e85c33818a50d1c01932948edc1afab",
     "frontend/src/features/authoring/compiler/compiler.worker.ts": "06a9442af4a78aa772250cdd9c3239f6e80c5b3f11fb7d716fae38d536ee47ee",
     "frontend/src/features/authoring/visual-editor/pdf-layout/authoringFonts.ts": "bcd833e84cc7193757f6f4bc469fbe50f32d7a73592f43c461e35dca1d4388cc",
-    "frontend/src/features/authoring/visual-editor/preview/LocalCoursePreview.tsx": "362d2ab603ac859c36f834cb197c750e09a9793bd8ad8fe4599349b4e5477d84"
+    "frontend/src/features/authoring/visual-editor/preview/LocalCoursePreview.tsx": "362d2ab603ac859c36f834cb197c750e09a9793bd8ad8fe4599349b4e5477d84",
+    "frontend/src/features/authoring/compiler/liveEntry.ts": "c244c3bca853749dd0ca293aab0a03b84faddb062fa55987c42863adca6c5f07",
+    "frontend/src/features/authoring/compiler/live.worker.ts": "56c750821ddb6f4d4aef85560e6ad71b3a50fb4a2e0cee0b2e4db5f04056577b"
   },
   "localStyleUpdates": {
     "/packages/course-styles/default/react/learning/LessonFooter.tsx": "pageKey",

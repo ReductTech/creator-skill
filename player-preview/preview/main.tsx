@@ -25,7 +25,7 @@ if (!params.has('course') || params.has('demo')) void import('./styles.css');
 async function openCourse(id: string) {
   const course = courses.find(course => course.id === id);
   if (!course) throw Error('没有找到课程：' + id);
-  const mode = params.get('view') || params.get('mode') || (course.ppt?.entry ? 'ppt' : 'guide');
+  const mode = ('kind' in course && course.kind==='live')?'live':params.get('view') || params.get('mode') || (course.ppt?.entry ? 'ppt' : 'guide');
   const url = new URL(location.href);
   url.searchParams.set('mode', mode);
   history.replaceState(null, '', url);

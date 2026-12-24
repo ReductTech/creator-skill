@@ -14,6 +14,7 @@ import sys
 sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parents[1] / 'common')]
 from course_metadata import module_errors
 from module.source_inputs import discover_modules, source_paths
+from module.course_manifest import read_course
 from common.submission_policy import outside_assets_violation, issue, OUTSIDE_ASSETS_LIMIT, high_risk_reason
 from module.source_styles import custom_style, DEFAULT_STYLE
 from skzip import MAX_FILE_BYTES, MAX_BYTES, MAX_FILES
@@ -37,17 +38,44 @@ def local_reference(source_name: str, reference: str) -> str | None:
 
 def inspect_module(module, files):
     """Use the existing Python metadata contract; missing runtime code is not built."""
-    doc = json.loads((module / 'outlines.json').read_text(encoding='utf-8-sig'))
+    doc = read_course(module)
+    if 'scenes' in doc and any(name.startswith('pages/') for name in files):
+        raise ValueError('Live module contains a pages/ folder; move scene components to scenes/ or remove unreferenced leftovers')
     def exists(entry):
         return isinstance(entry, str) and entry in files
     errors = module_errors(doc, module.name, complete=True, exists=exists)
     if errors:
         raise ValueError('; '.join(errors))
+    if 'live.json' in files:
+        required = [s.get('entry') for s in doc['scenes']]
+        if any(not isinstance(entry, str) or not entry.endswith('.tsx') for entry in required):
+            raise ValueError('live.json requires a TSX entry for every scene')
+        if 'captions' in doc and 'subtitles' in doc and doc['captions'] != doc['subtitles']:
+            raise ValueError('live.json has conflicting subtitle paths')
+        required.extend(doc[key] for key in ('overlay', 'subtitles') if key in doc)
+        required.extend(s['thumbnail'] for s in doc['scenes'] if 'thumbnail' in s)
+        if doc.get('audio') is not None:
+            audio = doc['audio']
+            track = audio.get('file') if isinstance(audio, dict) else None
+            if not isinstance(track, str) or not track.startswith(('assets/', 'audio/')):
+                raise ValueError('live.json audio.file must be in assets/ or audio/')
+            required.append(track)
+        for key in ('captions', 'subtitles'):
+            if key in doc:
+                ref = doc[key]
+                if not isinstance(ref, str) or not ref.startswith(('assets/', 'subtitles/')) or not ref.endswith(('.json', '.vtt')):
+                    raise ValueError('live.json subtitles must be JSON or WebVTT in assets/ or subtitles/')
+        if doc.get('captions') is not None:
+            required.append(doc['captions'])
+        for reference in required:
+            if not exists(reference):
+                raise ValueError(f'live.json references missing file: {reference}')
     warnings = []
-    if not doc.get('entry') and not (doc.get('ppt') or {}).get('entry'):
+    if 'live.json' not in files and not doc.get('entry') and not (doc.get('ppt') or {}).get('entry'):
         warnings.append({'kind': 'outline-only', 'module': module.name,
                          'message': 'Source draft; server determines import eligibility'})
-    missing = sum('assets/shuku-thumbnails/' + page['id'] + '.webp' not in files for page in doc['pages'])
+    units = doc.get('scenes', doc.get('pages', []))
+    missing = 0 if 'scenes' in doc else sum('assets/shuku-thumbnails/' + page['id'] + '.webp' not in files for page in units)
     for name, path in files.items():
         if path.suffix.lower() not in CODE or path.stat().st_size > MAX_FILE_BYTES:
             continue
@@ -74,7 +102,7 @@ def inspect_module(module, files):
                 warnings.append({'kind': 'unverified-import', 'module': module.name,
                                  'path': name, 'reference': reference})
     return {'id': doc['id'], 'title': doc.get('title') or '未命名标题',
-            'pages': len(doc['pages']), 'files': len(files), 'missingThumbnails': missing}, warnings
+            'units': len(units), 'pages': len(units) if 'scenes' not in doc else 0, 'scenes': len(units) if 'scenes' in doc else 0, 'files': len(files), 'missingThumbnails': missing}, warnings
 
 
 def inspect_collection(directories):
@@ -137,7 +165,7 @@ def inspect_collection(directories):
                     if logical in files and files[logical].read_bytes() != physical.read_bytes():
                         raise ValueError('同一风格 UUID 对应不同源码：'+style['id'])
                     files[logical] = physical
-            outline = json.loads((module/'outlines.json').read_text(encoding='utf-8-sig'))
+            outline = read_course(module)
             if not outline.get('style_id'):
                 default_styles.add(selected)
             if record['id'] in identities:
@@ -149,7 +177,7 @@ def inspect_collection(directories):
             files.update({'modules/' + module.name + '/' + name: path for name, path in local.items()})
         except (ValueError, OSError, UnicodeError, TypeError, KeyError) as error:
             rejected.append({'directory': str(module), 'module':module.name,
-                'path':getattr(error, 'path', None) or getattr(error, 'filename', None) or str(module/'outlines.json'),
+                'path':getattr(error, 'path', None) or getattr(error, 'filename', None) or str(module/('live.json' if (module/'live.json').is_file() else 'outlines.json')),
                 'code':getattr(error, 'code', 'MODULE_SOURCE_INVALID'),
                 'line':getattr(error, 'lineno', None), 'column':getattr(error, 'colno', None),
                 'reason': str(error)})

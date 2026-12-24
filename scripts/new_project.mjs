@@ -1,5 +1,5 @@
 import {randomUUID} from 'node:crypto';
-import {cp, mkdir, readFile, readdir, rm, writeFile} from 'node:fs/promises';
+import {cp, mkdir, readFile, readdir, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {parseArgs} from 'node:util';
@@ -58,45 +58,33 @@ try {
   process.exit(2);
 }
 const modulePath = path.join(project, 'modules', id);
-if (blank) {
-  await mkdir(path.join(modulePath, live ? 'scenes' : 'pages'), {recursive: true});
-  if (live) {
-    await writeFile(path.join(modulePath, 'Presentation.tsx'), `export const deck={id:${JSON.stringify(id)},title:'未命名演播',scenes:[]};\n`);
+if(live){
+  await mkdir(path.join(modulePath,'scenes'),{recursive:true});
+  const scenes=[];
+  for(const [i,page] of outline.pages.entries()){
+    const entry='scenes/Scene'+(i+1)+'.tsx';
+    const title=page.title||'场景 '+(i+1);
+    scenes.push({id:page.id,title,snippet:page.snippet||'',entry,durationMs:5000});
+    await writeFile(path.join(modulePath,entry),`export default function Scene({timeMs,durationMs}:{timeMs:number;durationMs:number}){
+  return <section style={{height:'100%',display:'grid',placeItems:'center',background:'${i%2?'#154951':'#152845'}',color:'white',font:'bold 80px sans-serif'}}>
+    <h1>{${JSON.stringify(title)}}</h1>
+    <div style={{position:'absolute',bottom:0,left:0,height:12,width:100*timeMs/durationMs+'%',background:'#72ead8'}}/>
+  </section>
+}
+`);
   }
-} else {
-  await cp(source, modulePath, {recursive: true});
-  if (live) {
-    const liveEntry = path.join(modulePath, outline.ppt?.entry || 'StarterPpt.tsx');
-    if (liveEntry.endsWith('.tsx') && (await readFile(liveEntry, 'utf8').catch(() => '')).includes('./outlines.json')) {
-      const sourceText = await readFile(liveEntry, 'utf8');
-      await writeFile(liveEntry, sourceText.replace("from './outlines.json'", "from './live.json'").replaceAll('outline.pages', 'outline.scenes'));
-    }
-  }
+  const manifest={id,title:blank&&!input?'未命名演播':outline.title,description:outline.description||'',path:outline.path,scenes};
+  await writeFile(path.join(modulePath,'live.json'),JSON.stringify(manifest,null,2)+'\n');
+}else{
+  if(blank)await mkdir(path.join(modulePath,'pages'),{recursive:true});
+  else await cp(source,modulePath,{recursive:true});
+  await writeFile(path.join(modulePath,'outlines.json'),JSON.stringify(outline,null,2)+'\n');
 }
 await cp(new URL('../shared/', import.meta.url), path.join(project, 'modules', 'shared'), {recursive: true});
-if (live) {
-  const entry = outline.ppt?.entry || outline.entry || 'StarterPpt.tsx';
-  const liveManifest = {
-    id,
-    title: blank ? '未命名演播' : outline.title,
-    description: blank ? '' : outline.description,
-    path: '/modules/' + id,
-    ppt: {entry},
-    scenes: blank ? [] : outline.pages.map((page, index) => ({
-      id: page.id,
-      title: page.title || `场景 ${index + 1}`,
-      snippet: page.snippet || '',
-      entry,
-      durationMs: 5000,
-    })),
-  };
-  await writeFile(path.join(modulePath, 'live.json'), JSON.stringify(liveManifest, null, 2) + '\n');
-  await rm(path.join(modulePath, 'outlines.json'), {force:true});
-} else {
-  await writeFile(path.join(modulePath, 'outlines.json'), JSON.stringify(outline, null, 2) + '\n');
-}
 await mkdir(path.join(project,'.creator'));
 await writeFile(path.join(project,'.creator',id+'.json'), JSON.stringify({mode,[live?'scenes':'pages']:{}}, null, 2) + '\n');
 const target=JSON.stringify(requested.replaceAll('\\','/'));
-console.log(JSON.stringify({project,modulePath,module:id,mode,kind:live?'live':'presentation',manifest:live?'live.json':'outlines.json',units:live?0:outline.pages.length,
+const units = outline.pages.length;
+console.log(JSON.stringify({project,modulePath,module:id,mode,kind:live?'live':'presentation',manifest:live?'live.json':'outlines.json',units,
+  ...(!live?{pages:units}:{}),
   nextCommand:start+' --project '+target,...(!blank&&!live?{preview:cli+' preview '+target+' --page 2'}:{})}));

@@ -12,6 +12,7 @@ import stat
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from common.submission_policy import blocked_reason
+from module.course_manifest import manifest_path
 
 SKIP = {'.git', 'node_modules', 'dist', '__pycache__', '_scratchpad',
         '.pytest_cache', '.venv', 'creator-skill'}
@@ -65,7 +66,7 @@ def discover_modules(directories):
         if root.name.casefold() == 'shared':
             shared.append(str(root))
             continue
-        if (root / 'outlines.json').is_file():
+        if manifest_path(root, required=False):
             candidates = [root]
         else:
             container = root / 'modules' if (root / 'modules').is_dir() else root
@@ -78,13 +79,13 @@ def discover_modules(directories):
                 elif child.is_dir() and child.name.casefold() not in SKIP:
                     if linked(child):
                         raise ValueError('Module cannot be a link/junction: ' + str(child))
-                    if (child / 'outlines.json').is_file():
+                    if manifest_path(child, required=False):
                         candidates.append(child)
         for candidate in candidates:
             if candidate not in modules:
                 modules.append(candidate)
     if not modules:
-        raise ValueError('No course outlines.json found; Shared is not a course')
+        raise ValueError('No course outlines.json or live.json found; Shared is not a course')
     return modules, sorted(set(shared))
 
 

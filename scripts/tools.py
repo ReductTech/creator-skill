@@ -79,7 +79,7 @@ def main(argv=None):
             scope_root = bound_root
             if bound_module:
                 from _common import resolve_module
-                scope_root = resolve_module(bound_module,bound_root)[0]
+                scope_root = resolve_module(bound_module, bound_root, include_live=key == 'course.pack')[0]
                 if key=='module.identity' and '--check' not in argv:
                     raise ValueError('module.identity writes globally; use --check or an explicitly unbound project context')
                 if key=='module.init':

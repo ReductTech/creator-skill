@@ -43,9 +43,9 @@ export function feedbackStore(project,course) {
     return fs.existsSync(folder()) ? fs.readdirSync(folder()).filter(id=>/^[1-9]\d*$/.test(id) &&
       fs.existsSync(file(item(id),'note.json'))).map(read).sort((a,b)=>a.id-b.id) : [];
   }
-  function create({page,revision,marks,comment,screenshot,marked}) {
+  function create({page,revision,marks,comment,screenshot,marked,live}) {
     if (typeof comment!=='string'||!comment.trim()||comment.length>2000||
-        !Array.isArray(marks)||!marks.length||marks.length>32) throw Error('请标记区域并填写修改意见');
+        !Array.isArray(marks)||(!live&&!marks.length)||marks.length>32) throw Error('请标记区域并填写修改意见');
     const clean=marks.map(({type,x,y,x2,y2})=>{
       if (!['rect','arrow'].includes(type)||![x,y,x2,y2].every(Number.isInteger)||
         Math.min(x,x2,y,y2)<0||Math.max(x,x2)>1600||Math.max(y,y2)>900||
@@ -64,7 +64,7 @@ export function feedbackStore(project,course) {
     const id=fs.readdirSync(folder()).reduce((n,k)=>/^[1-9]\d*$/.test(k)?Math.max(n,Number(k)):n,0)+1;
     fs.mkdirSync(item(id));
     const note={id,course,page,revision,createdAt:new Date().toISOString(),status:'open',
-      canvas:{width:1600,height:900},marks:clean,comment:comment.trim()};
+      ...(live?{live}:{}),canvas:{width:1600,height:900},marks:clean,comment:comment.trim()};
     fs.writeFileSync(file(item(id),'before.png'),before,{flag:'wx'});
     fs.writeFileSync(file(item(id),'marked.png'),overlay,{flag:'wx'});
     save(note);
@@ -140,6 +140,22 @@ export async function feedbackRequest(req,res,url,{project,course,json,snapshot}
     }
     const body=JSON.parse(Buffer.concat(chunks).toString('utf8'));
     const {sourceHash:revision}=await snapshot(course,false,true);
+    if (course.kind==='live') {
+      if (body.revision!==revision) return fail('演播已更新，请重新标注。',409);
+      const doc=JSON.parse(fs.readFileSync(path.join(course.directory,'live.json'),'utf8').replace(/^\uFEFF/,''));
+      const {startMs,endMs}=body.live||{};
+      let offset=0,scene;
+      for(const item of doc.scenes){
+        if(startMs>=offset)scene=item;
+        offset+=item.durationMs;
+      }
+      if (!scene || !Number.isSafeInteger(startMs)||!Number.isSafeInteger(endMs)||
+          startMs<0||endMs<startMs||endMs>offset) return fail('批注时间超出范围');
+      body.page=scene.id;
+      body.live={startMs,endMs,scene:scene.title,entry:scene.entry};
+      return json(res,store.create(body),201);
+    }
+    delete body.live;
     const outline=JSON.parse(fs.readFileSync(path.join(course.directory,'outlines.json'),'utf8').replace(/^\uFEFF/,''));
     if (body.revision!==revision || !outline.pages.some(p=>p.id===body.page))
       return fail('课件已变化，请在最新页面重新标记。',409);

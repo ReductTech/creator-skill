@@ -62,7 +62,7 @@ export const commands = {
   review: 'review <页码或页面UUID>',
   status: 'status [--stale]',
   inspect: 'inspect [页码]',
-  feedback:'feedback list | reopen <编号> | export <新目录> | show <编号> | resolve <编号> [--actions 文件.json]',
+  feedback:'feedback list | show <编号> | export <新目录> (Live) | resolve <编号> [--actions 文件.json] | reopen <编号> (Presentation)',
   test:'test interaction --actions 文件.json',
   diff:'diff <页码或页面UUID> [--actions 文件.json]',
   undo:'undo',
@@ -205,7 +205,7 @@ export async function author(command, args) {
       review:'读取验收指南和截图命令，由 Agent 检查实际效果。',
       edit:'退回实现阶段，--redesign 退回设计阶段。',
       status:'查看大纲确认、各页记录和下一步。',
-      feedback:'列出或查看本地批注。resolve 重新渲染目标页，成功后保存对照图并标记已处理。',
+      feedback:'Live 支持 list、show、export，包含时间范围和场景。Presentation 的 resolve 重新渲染目标页，成功后保存对照图并标记已处理。',
       test:'用真实播放器执行指定页面的交互动作和断言，不打包或转换素材。',
       page:'新增、生成页面骨架、删除、移动或复制页面，更新大纲和静态 deck 注册。',
       diff:'查看页面改动和最近批注的前后图。',
@@ -239,6 +239,16 @@ export async function author(command, args) {
   const file = path.join(course.directory, course.manifest || 'outlines.json');
   const outline = JSON.parse(read(file));
   if (course.kind === 'live') {
+    if(command==='feedback'){
+      const store=feedbackStore(project,course.id);
+      if(a[0]==='list'&&a.length===1)return print({projectId:course.id,feedback:store.list()});
+      if(a[0]==='show'&&a.length===2){
+        const note=store.show(a[1]);
+        return print({...note,sourceChanged:(await snapshot(course,false,true)).sourceHash!==note.revision});
+      }
+      if(a[0]==='export'&&a.length===2)return print(store.exportNotes(path.resolve(a[1])));
+      throw Error('Live 支持 feedback list、show 和 export');
+    }
     const scenes = Array.isArray(outline.scenes) ? outline.scenes : [];
     const stateFile = path.join(project,'.creator',course.id+'.json');
     const state = fs.existsSync(stateFile) ? JSON.parse(read(stateFile)) : {mode:defaultMode,scenes:{}};
@@ -305,11 +315,12 @@ export async function author(command, args) {
         startMs += Number(scene.durationMs) || 0;
       }
       return print({kind:'live',manifest:file,title:outline.title,scenes:rows,durationMs:startMs,mode:state.mode,
+        openFeedback:feedbackStore(project,course.id).list().filter(n=>n.status==='open'),
         nextCommand:scenes.length ? `${cli} inspect ${scenes[0].id}` : `${cli} scene add "场景标题"`});
     }
     if (command === 'status') return print({kind:'live',manifest:file,title:outline.title,mode:state.mode,
       scenes:scenes.map(scene=>({id:scene.id,title:scene.title,stage:state.scenes?.[scene.id]?.stage||'design'}))});
-    requireThat(false, '当前 Live 工程支持 context、status 和 inspect；页面命令请在 Presentation 工程中使用');
+    requireThat(false, '当前 Live 工程支持 context、status、inspect 和 feedback list/show/export；页面命令请在 Presentation 工程中使用');
   }
   requireThat(uuid.test(course.id) && outline.id === course.id && outline.moduleIdentity?.id === course.id, '模块身份不一致');
   validate(outline.pages);
